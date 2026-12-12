@@ -57,7 +57,6 @@
 [ext_resource type="PackedScene" path="res://spores/walker.tscn" id="SporeWalker"]
 [ext_resource type="Script" uid="uid://c3w0608rlfcgh" path="res://survival/survival_loop.gd" id="SurvivalLoop"]
 [ext_resource type="Shader" uid="uid://loep4rsh32da" path="res://terrain/atmosphere/cavern_visibility.gdshader" id="VisibilityShader"]
-[ext_resource type="Script" uid="uid://b857qlooim1s0" path="res://terrain/atmosphere/walker_cutaway.gd" id="WalkerCutaway"]
 
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
@@ -439,11 +438,6 @@ autoplay = true
 [node name="Lamp Lift" type="Node" parent="Atmosphere" unique_id=2027602355]
 script = ExtResource("LampLift")
 ignore = Array[NodePath]([NodePath("../../Spore Field/Walker/Figure/Survey Lantern")])
-
-[node name="Walker Cutaway" type="Node" parent="." unique_id=812828047 node_paths=PackedStringArray("figure")]
-script = ExtResource("WalkerCutaway")
-figure = NodePath("../Spore Field/Walker/Figure")
-occluders = Array[NodePath]([NodePath("../GroundBody/puff_mushroom_01_200k"), NodePath("../puff_mushroom_02_512"), NodePath("../GroundBody/rock_spires_01_512"), NodePath("../GroundBody/rock_spires_01_513"), NodePath("../rock_spires_01_512")])
 
 [node name="dweller_mushroom" type="Node3D" parent="." unique_id=1384457416]
 
