@@ -41,6 +41,15 @@ const SWARM_SIGHTED_CUES := [
 const SWARM_SIGHT_DISTANCE := 8.0
 ## The recording is ~6 dB quieter than her first words; this levels them.
 const SWARM_SIGHTED_GAIN_DB := 5.0
+## Her screams while a swarm stings her. One recording holds four takes;
+## each is [start, end] seconds. A take plays as contact begins, then another
+## every few seconds while she stays engulfed, never the same one twice.
+const SCREAMS := preload("res://audio/voice/attacked_by_swarm_scream.mp3")
+const SCREAM_TAKES := [[0.08, 0.52], [0.66, 1.16], [1.38, 2.06], [2.38, 3.26]]
+const SCREAM_GAP_MIN := 2.6
+const SCREAM_GAP_MAX := 4.2
+## The recording peaks hot; this sits it level with her spoken lines.
+const SCREAM_GAIN_DB := -6.0
 static var _swarm_line_played := false
 ## Flat distance from the hearth where the dwelling platform ends. The shelf
 ## is level out to ~9-10 m, then a low lip and a drop to the basin floor.
@@ -97,6 +106,9 @@ var _hearth_reserve_ml := 0.0
 var swarms: Array[VaelmoraGuanoSwarm] = []
 ## True while a voice line plays, so lines never talk over each other.
 var _speaking := false
+var _was_stung := false
+var _scream_wait := 0.0
+var _last_take := -1
 
 
 func _ready() -> void:
@@ -159,6 +171,43 @@ func _speak(line: AudioStream, cues: Array = [], gain_db := 0.0, end_at := 0.0) 
 	_speaking = false
 	_duck(ambience, -VOICE_DUCK_DB, 2.5)
 	# Let the reverb tail ring out before freeing the player.
+	await get_tree().create_timer(2.0).timeout
+	player.queue_free()
+
+
+## Combines every swarm's stinging into the walker's flag and screams for her.
+func _check_stung(delta: float) -> void:
+	var stung := false
+	for s in swarms:
+		if is_instance_valid(s) and s.stinging:
+			stung = true
+			break
+	walker.set("swarm_contact", stung)
+	_scream_wait -= delta
+	if stung and (not _was_stung or _scream_wait <= 0.0):
+		_scream()
+		_scream_wait = randf_range(SCREAM_GAP_MIN, SCREAM_GAP_MAX)
+	_was_stung = stung
+
+
+func _scream() -> void:
+	var take := randi() % SCREAM_TAKES.size()
+	if take == _last_take:
+		take = (take + 1) % SCREAM_TAKES.size()
+	_last_take = take
+	var span: Array = SCREAM_TAKES[take]
+	var player := AudioStreamPlayer.new()
+	player.stream = SCREAMS
+	player.volume_db = SCREAM_GAIN_DB + randf_range(-1.5, 0.5)
+	player.pitch_scale = randf_range(0.97, 1.04)
+	player.bus = _voice_bus()
+	add_child(player)
+	player.play(span[0])
+	await get_tree().create_timer((span[1] - span[0]) / player.pitch_scale).timeout
+	var fade := create_tween()
+	fade.tween_property(player, "volume_db", player.volume_db - 40.0, 0.06)
+	await fade.finished
+	player.stop()
 	await get_tree().create_timer(2.0).timeout
 	player.queue_free()
 
@@ -346,6 +395,7 @@ func _process(delta: float) -> void:
 	if walker == null:
 		return
 	_grow(delta)
+	_check_stung(delta)
 	var h: Variant = _first("hearth")
 	survival.at_dwelling = walker.call("in_dwelling") or (h != null and _flat_distance(h.node) < dwelling_radius)
 	_focus = _nearest()

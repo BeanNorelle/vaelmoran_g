@@ -102,6 +102,9 @@ var _windup := 0.0
 var agitation := 0.0
 ## Seconds engulfed, recovering when out of contact.
 var exposure := 0.0
+## True while this swarm is engulfing and stinging the walker. The survival
+## loop combines all swarms into the walker's swarm_contact.
+var stinging := false
 var _since_stir := 99.0
 var _bright_uses := 0
 var _repel_left := 0.0
@@ -398,7 +401,7 @@ func _process(delta: float) -> void:
 		survival.damage(survival.max_health * pct / 100.0 * delta, "swarm")
 	else:
 		exposure = maxf(0.0, exposure - EXPOSURE_RECOVERY * delta)
-	walker.set("swarm_contact", contact)
+	stinging = contact
 
 	_update_look(delta)
 
