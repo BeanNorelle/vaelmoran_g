@@ -8,6 +8,8 @@ class_name VaelmoraItems
 #   covers                    - further gear slots a worn item takes up, e.g. a
 #                               long tunic worn on the body also fills the legs.
 #                               Whatever sits there goes back to the pack.
+#   model                     - garment mesh in vaelmoran_female_165.glb shown
+#                               while it is worn (see VaelmoraOutfit)
 #   stack, weight             - max per slot, kilograms per unit
 #   supply_low                - if set, amber "low supply" when the total carried
 #                               falls to this many or fewer
@@ -39,7 +41,7 @@ const DEFS := {
 	},
 	"chitin_wrap": {
 		"name": "Chitin-Plated Wrap", "category": "gear", "icon": "wrap", "slot": "torso",
-		"stack": 1, "weight": 2.1, "stats": {"Warmth": 2, "Protection": 3},
+		"model": "commoner_shirt_02", "stack": 1, "weight": 2.1, "stats": {"Warmth": 2, "Protection": 3},
 		"desc": "Moulted carapace plates stitched onto a fibre wrap. Weathered, but nothing in the basin bites through it.",
 	},
 	"fibre_gloves": {
@@ -49,12 +51,12 @@ const DEFS := {
 	},
 	"mycelium_leggings": {
 		"name": "Mycelium Leggings", "category": "gear", "icon": "legs", "slot": "legs",
-		"stack": 1, "weight": 0.9, "stats": {"Warmth": 2, "Protection": 1},
+		"model": "commoner_pants_02", "stack": 1, "weight": 0.9, "stats": {"Warmth": 2, "Protection": 1},
 		"desc": "Dense, springy and quiet. Spore drifts slough off instead of soaking in.",
 	},
 	"commoner_tunic": {
 		"name": "Commoner Tunic", "category": "gear", "icon": "tunic", "slot": "torso",
-		"covers": ["legs"], "stack": 1, "weight": 0.8, "stats": {"Warmth": 2},
+		"covers": ["legs"], "model": "traveling_tunic_02", "stack": 1, "weight": 0.8, "stats": {"Warmth": 2},
 		"desc": "Plain fibre cloth, belted at the waist and long enough to need nothing under it. Takes the place of both a body piece and leggings.",
 	},
 	"hooded_cloak": {
@@ -64,7 +66,7 @@ const DEFS := {
 	},
 	"felted_slippers": {
 		"name": "Felted Slippers", "category": "gear", "icon": "boot", "slot": "feet",
-		"stack": 1, "weight": 0.5, "stats": {"Warmth": 1},
+		"model": "traveling_shoes_01", "stack": 1, "weight": 0.5, "stats": {"Warmth": 1},
 		"desc": "Soft-soled for the dwelling paths. Quiet on ash, useless in deep drifts.",
 	},
 	"survey_lantern": {

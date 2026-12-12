@@ -31,13 +31,13 @@ static func make(id: String, count := 1, wear := 1.0, taint := 0.0) -> Dictionar
 # lantern, a little food, no guano bag (bare hands carry 2 kg).
 func fill_starting_kit() -> void:
 	gear["head"] = make("fibre_hood", 1, 0.86)
-	gear["torso"] = make("chitin_wrap", 1, 0.72)
+	gear["torso"] = make("commoner_tunic", 1, 0.9)
 	gear["feet"] = make("felted_slippers", 1, 0.55)
 	gear["lantern"] = make("survey_lantern", 1, 0.95)
 	gear["tool"] = make("carapace_knife", 1, 0.67)
 	gear["belt_a"] = make("lumen_oil", 1)
 	gear["belt_b"] = make("dried_caps", 4)
-	var loose := [make("fungal_thread", 6), make("chitin_shard", 1), make("violet_cap", 1), make("commoner_tunic", 1, 0.9)]
+	var loose := [make("fungal_thread", 6), make("chitin_shard", 1), make("violet_cap", 1), make("chitin_wrap", 1, 0.72)]
 	for i in loose.size():
 		pack[i] = loose[i]
 	changed.emit()

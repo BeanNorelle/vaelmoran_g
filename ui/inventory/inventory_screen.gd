@@ -9,8 +9,8 @@ extends CanvasLayer
 
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const FIBRE_SHADER := preload("res://ui/inventory/fibre_panel.gdshader")
-const CHARACTER := "res://characters/female_character_4.glb"
-const IDLE := &"standing idle animation_001"
+const CHARACTER := "res://characters/vaelmoran_female_165.glb"
+const IDLE := &"idle"
 const SLOT_PX := 60.0
 
 var inventory := VaelmoraInventory.new()
@@ -293,6 +293,7 @@ func _build_preview() -> Control:
 	var figure: Node3D = scene.instantiate() if scene != null else Node3D.new()
 	# glTF faces +Z, which is toward the preview camera.
 	_preview_pivot.add_child(figure)
+	VaelmoraOutfit.follow(figure, inventory)
 	_preview_anim = figure.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if _preview_anim != null and _preview_anim.has_animation(IDLE):
 		_preview_anim.play(IDLE)

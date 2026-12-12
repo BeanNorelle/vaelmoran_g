@@ -1,6 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://spores/walker.gd" id="1"]
-[ext_resource type="PackedScene" path="res://characters/female_character_4.glb" id="Character"]
+[ext_resource type="PackedScene" path="res://characters/vaelmoran_female_165.glb" id="Character"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.26
@@ -37,7 +37,7 @@ mesh = SubResource("Footprint")
 
 [node name="Female Character" parent="Figure" instance=ExtResource("Character")]
 rotation = Vector3(0, 3.14159265, 0)
-scale = Vector3(1.80088, 1.80088, 1.80088)
+scale = Vector3(1.83, 1.83, 1.83)
 
 [node name="Survey Lantern" type="OmniLight3D" parent="Figure"]
 position = Vector3(0.24, 1.05, -0.35)

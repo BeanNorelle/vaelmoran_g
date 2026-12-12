@@ -48,11 +48,11 @@ var drifting := CPUParticles3D.new()
 var mote_mesh := QuadMesh.new()
 @onready var figure:Node3D = $Figure
 @onready var animations:AnimationPlayer = $"Figure/Female Character/AnimationPlayer"
-const IDLE := &"standing idle animation_001"
-const WALK := &"Make the character walk_001"
-const LOOK_AROUND := &"looking side to side_001"
+const IDLE := &"idle"
+const WALK := &"walk"
+const LOOK_AROUND := &"looking side to side"
 var idle_seconds := 0.
-const JOG := &"jogging_001"
+const JOG := &"run"
 var rng := RandomNumberGenerator.new()
 var exhausted := false
 
@@ -153,6 +153,9 @@ func start(layer) -> void:
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 		mesh.set_layer_mask_value(2, true)
 		mesh.material_overlay = rim
+	var inventory_screen := get_node_or_null(^"/root/Inventory")
+	if inventory_screen != null:
+		VaelmoraOutfit.follow(figure, inventory_screen.inventory)
 	if has_lantern:
 		var listener := AudioListener3D.new()
 		figure.add_child(listener)
@@ -211,11 +214,11 @@ func update_locomotion(speed:float, running:bool) -> void:
 	var playback := 1.
 	if speed>.08 and is_on_floor():
 		clip = WALK
-		var native_speed := 1.07
+		var native_speed := 0.96
 		idle_seconds = 0.
 		if running:
 			clip = JOG
-			native_speed = 2.54
+			native_speed = 3.18
 		playback = clampf(speed/native_speed,.55,2.)
 	elif is_on_floor():
 		idle_seconds += get_physics_process_delta_time()
