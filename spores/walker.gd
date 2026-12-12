@@ -1,7 +1,7 @@
 extends CharacterBody3D
 
 @export var walking_speed := 3.1
-@export var running_speed := 5.5
+@export var running_speed := 6.6
 @export var speed_by_depth := PackedFloat32Array([1.,.95,.85,.70,.50,.30])
 @export_range(0.,.5,.01) var compacted_support_limit := .27
 @export_range(.5,20.,.1) var sinking_response := 8.
@@ -57,6 +57,8 @@ const JOG := &"run"
 # strides per clip, and where in a stride (0..1) the left foot leads furthest.
 const GAIT := {WALK: [2, 0.77], JOG: [2, 0.31]}
 const GAIT_BLEND := .3
+## Walk clip playback relative to matching the ground speed.
+const WALK_ANIM_RATE := .8
 var rng := RandomNumberGenerator.new()
 var exhausted := false
 
@@ -224,6 +226,8 @@ func update_locomotion(speed:float, running:bool) -> void:
 			clip = JOG
 			native_speed = 3.18
 		playback = clampf(speed/native_speed,.55,2.)
+		if not running:
+			playback *= WALK_ANIM_RATE
 	elif is_on_floor():
 		idle_seconds += get_physics_process_delta_time()
 		if idle_seconds >= 8.:

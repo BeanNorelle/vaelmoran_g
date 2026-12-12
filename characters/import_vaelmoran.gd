@@ -34,10 +34,10 @@ const UPPER := ["mixamorig_Neck", "mixamorig_Head"]
 ## about 34 degrees; the walk about 1.
 const RUN_LEAN := 10.0
 ## How much of the run's arm swing is kept (1 = as taken).
-const RUN_ARM_SWING := 0.5
+const RUN_ARM_SWING := 0.35
 const ARMS := ["mixamorig_LeftArm", "mixamorig_LeftForeArm", "mixamorig_RightArm", "mixamorig_RightForeArm"]
 ## Extra downward head tilt in the run, in degrees, on top of the spine fix.
-const RUN_HEAD_DOWN := 15.0
+const RUN_HEAD_DOWN := 25.0
 
 
 # The run take sits its hips well ahead of where the idle and walk keep them and

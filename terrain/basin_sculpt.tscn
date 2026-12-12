@@ -398,7 +398,7 @@ visible = false
 [node name="Walker" parent="Spore Field" unique_id=637609501 node_paths=PackedStringArray("dwelling_visibility_zone") instance=ExtResource("SporeWalker")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5436945, 11.233536, -38.298714)
 walking_speed = 1.8
-running_speed = 2.9
+running_speed = 3.48
 stamina_cost_per_meter = 3.0
 following_view_size = 11.0
 has_lantern = true
