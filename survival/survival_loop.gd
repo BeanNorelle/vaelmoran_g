@@ -57,7 +57,7 @@ static var _first_words_played := false
 @export_group("Guano deposits")
 @export var deposits: Array[NodePath] = []
 ## One per deposit: depleted, common, rich or pristine.
-@export var deposit_quality: PackedStringArray = ["rich", "rich", "rich"]
+@export var deposit_quality: PackedStringArray = ["rich", "rich", "common"]
 ## Kilograms each deposit holds when full.
 @export var deposit_kg: PackedFloat32Array = [4.0, 6.0, 3.0]
 ## Seconds for a deposit to regrow one kilogram (provisional).
@@ -492,6 +492,15 @@ func _pace() -> int:
 	return survival.Pace.NORMAL
 
 
+## What a kg gathered at this pace adds to the pile's swarm, as the swarm sees it.
+func _agitation_per_kg(s: Dictionary, pace: int) -> float:
+	var per_kg: float = survival.PACE_AGITATION_PER_KG[pace]
+	for w in swarms:
+		if is_instance_valid(w) and w.deposit == s.node:
+			return per_kg * w.aggression * w.AGITATION_RATE
+	return per_kg
+
+
 func _unit() -> float:
 	return survival.GUANO_UNIT_KG
 
@@ -790,7 +799,7 @@ func _update_prompt() -> void:
 			if _gather_progress > 0.0:
 				var pace := _pace()
 				hud.set_prompt("%s gathering  %s" % [survival.PACE_NAME[pace], _progress_bar(_gather_progress)],
-					"%.0f s per kg  ·  +%d%% agitation per kg     %s" % [survival.PACE_SECONDS_PER_KG[pace], roundi(survival.PACE_AGITATION_PER_KG[pace]), carry])
+					"%.0f s per kg  ·  +%d%% agitation per kg     %s" % [survival.PACE_SECONDS_PER_KG[pace], roundi(_agitation_per_kg(s, pace)), carry])
 			else:
 				hud.set_prompt("Hold E  Gather      + Ctrl  careful      + Shift  rushed", info + "     " + carry)
 		"bed":

@@ -54,11 +54,14 @@ const RESPAWN_SATIETY := 20.0
 const COLLAPSE_FUEL_KEPT := 0.5
 const COLLAPSE_WEAR := 0.10
 const DROPPED_CATEGORIES := ["guano", "material"]
-## Gathering pace: seconds per kg, and swarm agitation (percent) per kg.
+## Gathering pace: seconds per kg, and base swarm agitation (percent) per kg,
+## before the pile's quality and the swarm's AGITATION_RATE. On a rich pile
+## that works out to roughly: careful ~8 kg before an attack (a whole pile,
+## ending agitated), normal ~3 kg, rushed ~1 kg; a common pile allows more.
 enum Pace { CAREFUL, NORMAL, RUSHED }
 const PACE_NAME := ["Careful", "Normal", "Rushed"]
 const PACE_SECONDS_PER_KG := [6.0, 3.0, 1.5]
-const PACE_AGITATION_PER_KG := [15.0, 35.0, 65.0]
+const PACE_AGITATION_PER_KG := [7.0, 20.0, 55.0]
 ## Richer roosts guard harder: agitation multiplier by deposit quality.
 const QUALITY_SENSITIVITY := {"depleted": 0.7, "common": 1.0, "rich": 1.3, "pristine": 1.6}
 ## Worn "Swarm ward" is percent damage taken off swarm stings, capped here.

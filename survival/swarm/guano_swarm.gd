@@ -36,7 +36,8 @@ const AGITATED_AT := 50.0
 ## Scales everything that stirs a swarm (gathering and footsteps). Settling
 ## is unaffected.
 const AGITATION_RATE := 1.35
-## Agitation per second while moving within hearing of the pile.
+## Agitation per second while moving right by the pile; it fades to nothing
+## at the edge of hearing, so passing a neighbouring roost costs little.
 const WALK_AGITATION := 1.5
 const RUN_AGITATION := 6.0
 const SETTLE_PER_SECOND := 4.0
@@ -304,7 +305,8 @@ func _process(delta: float) -> void:
 
 	# Agitation: footsteps near the pile stir it, quiet lets it settle.
 	if state in [State.ALERT, State.AGITATED] and in_range and moving:
-		agitation += (RUN_AGITATION if running else WALK_AGITATION) * (1.0 + survival.noise()) * aggression * AGITATION_RATE * delta
+		var nearness := clampf(1.0 - from_pile / hearing, 0.0, 1.0)
+		agitation += (RUN_AGITATION if running else WALK_AGITATION) * nearness * 2.0 * (1.0 + survival.noise()) * aggression * AGITATION_RATE * delta
 	elif _since_stir > 3.0 and state != State.ATTACK and state != State.PURSUIT:
 		agitation -= SETTLE_PER_SECOND * delta
 	agitation = clampf(agitation, 0.0, 100.0)
