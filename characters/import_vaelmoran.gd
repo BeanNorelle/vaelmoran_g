@@ -1,7 +1,7 @@
 @tool
 extends "res://characters/import_walker.gd"
 
-# Vaelmoran female (exported from vaelmoran_female_165.blend). Same Mixamo rig
+# Vaelmoran female (exported from vaelmoran_female_166.blend). Same Mixamo rig
 # and drift removal as the old walker; the idle's prompt-length name is
 # shortened so code can refer to it.
 

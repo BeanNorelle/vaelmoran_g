@@ -1,6 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://spores/walker.gd" id="1"]
-[ext_resource type="PackedScene" path="res://characters/vaelmoran_female_165.glb" id="Character"]
+[ext_resource type="PackedScene" path="res://characters/vaelmoran_female_166.glb" id="Character"]
 [sub_resource type="CapsuleShape3D" id="Body"]
 resource_local_to_scene = true
 radius = 0.26

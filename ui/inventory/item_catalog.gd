@@ -8,7 +8,7 @@ class_name VaelmoraItems
 #   covers                    - further gear slots a worn item takes up, e.g. a
 #                               long tunic worn on the body also fills the legs.
 #                               Whatever sits there goes back to the pack.
-#   model                     - garment mesh in vaelmoran_female_165.glb shown
+#   model                     - garment mesh in vaelmoran_female_166.glb shown
 #                               while it is worn (see VaelmoraOutfit)
 #   stack, weight             - max per slot, kilograms per unit
 #   supply_low                - if set, amber "low supply" when the total carried

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8wjtuxf0r1xl"
-path.s3tc="res://.godot/imported/vaelmoran_female_165_baggy_linen_pants_3d_model_basecolor.jpg-2149676e01d0493a33033e4328b2023d.s3tc.ctex"
+uid="uid://bkla1x0xl7utt"
+path.s3tc="res://.godot/imported/vaelmoran_female_166_baggy_linen_pants_3d_model_basecolor.jpg-a247207fe9d619fee4983bb52c0f8fb1.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://characters/vaelmoran_female_165_baggy_linen_pants_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/vaelmoran_female_165_baggy_linen_pants_3d_model_basecolor.jpg-2149676e01d0493a33033e4328b2023d.s3tc.ctex"]
+source_file="res://characters/vaelmoran_female_166_baggy_linen_pants_3d_model_basecolor.jpg"
+dest_files=["res://.godot/imported/vaelmoran_female_166_baggy_linen_pants_3d_model_basecolor.jpg-a247207fe9d619fee4983bb52c0f8fb1.s3tc.ctex"]
 
 [params]
 

@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bda7rb6em3fpf"
-path.s3tc="res://.godot/imported/vaelmoran_female_165_brown_vest_3d_model_basecolor.jpg-1c8259ca23028dd30d202efdfdd78b8c.s3tc.ctex"
+uid="uid://bjt5w761ug564"
+path.s3tc="res://.godot/imported/vaelmoran_female_166_vaelmoran_female_basecolor.png-dbd7277cf4e8ec9340deeeb2c1c4c79f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "544ca07e0402e52fae8ab12fe3fdddf3"
+"md5": "077a6bddc03f874a8581ba090fa4f208"
 }
 
 [deps]
 
-source_file="res://characters/vaelmoran_female_165_brown_vest_3d_model_basecolor.jpg"
-dest_files=["res://.godot/imported/vaelmoran_female_165_brown_vest_3d_model_basecolor.jpg-1c8259ca23028dd30d202efdfdd78b8c.s3tc.ctex"]
+source_file="res://characters/vaelmoran_female_166_vaelmoran_female_basecolor.png"
+dest_files=["res://.godot/imported/vaelmoran_female_166_vaelmoran_female_basecolor.png-dbd7277cf4e8ec9340deeeb2c1c4c79f.s3tc.ctex"]
 
 [params]
 
