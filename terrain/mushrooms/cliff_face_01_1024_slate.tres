@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/cliff_face_01_1024_8a3999ad-8c4f-472c-9ace-bd8ef3a059fc_rm.jpg" id="1_aeskj"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/cliff_face_01_1024_8a3999ad-8c4f-472c-9ace-bd8ef3a059fc_normal.png" id="2_32djm"]
+
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/cliff_face_01_1024_slate.png" id="Slate"]
+
+[resource]
+albedo_texture = ExtResource("Slate")
+resource_name = "tripo_material_457fc8dd-fc3d-42b1-bc27-64a36af6db1d"
+metallic = 1.0
+metallic_texture = ExtResource("1_aeskj")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("1_aeskj")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("2_32djm")
+metadata/_gltf_primary_texture_coord = 0

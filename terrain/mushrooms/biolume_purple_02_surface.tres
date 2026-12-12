@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c6eigpludmcln"]
+
+[ext_resource type="Texture2D" uid="uid://i56rdj0ton7n" path="res://terrain/mushrooms/biolume_purple_02_512_biolume_purple_02_normal.png" id="normal_map"]
+[ext_resource type="Texture2D" uid="uid://cruhhl3ohl1ci" path="res://terrain/mushrooms/biolume_purple_02_512_biolume_purple_02_basecolor.jpg" id="pigment"]
+[ext_resource type="Texture2D" uid="uid://ibyufph6fkle" path="res://terrain/mushrooms/biolume_purple_02_512_biolume_purple_02_rm.jpg" id="rough_metal"]
+[ext_resource type="Shader" uid="uid://8yhgax8v00d" path="res://terrain/mushrooms/biolume_surface.gdshader" id="shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("shader")
+shader_parameter/pigment = ExtResource("pigment")
+shader_parameter/normal_map = ExtResource("normal_map")
+shader_parameter/rough_metal = ExtResource("rough_metal")
+shader_parameter/glow_color = Color(0.55, 0.43, 0.80, 1)
+shader_parameter/cap_height = 0.9384155
+shader_parameter/glow_strength = 1.15
+shader_parameter/luminous_gills = true
+shader_parameter/crown_depth = 0.17
+shader_parameter/cap_tint = 0.3
+shader_parameter/edge_boost = 0.6
+shader_parameter/underside = 0.5

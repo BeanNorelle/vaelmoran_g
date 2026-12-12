@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://b3vhkslfh7uwq"]
+
+[ext_resource type="ArrayMesh" uid="uid://cyghdvtv1rmoc" path="res://terrain/surface.res" id="1"]
+[ext_resource type="Shader" uid="uid://c4yvgy3gblucm" path="res://terrain/ash.gdshader" id="2"]
+[ext_resource type="Shape3D" uid="uid://c0t8dtqd4ptgo" path="res://terrain/collision.res" id="3"]
+[ext_resource type="MultiMesh" uid="uid://br13vt206kp6u" path="res://terrain/rubble.res" id="4"]
+[ext_resource type="ArrayMesh" uid="uid://foufpj6pyfcl" path="res://terrain/boundary.res" id="5"]
+[ext_resource type="Shape3D" uid="uid://ubspluc8xy7" path="res://terrain/boundary_collision.res" id="6"]
+[ext_resource type="Script" uid="uid://btqvfes0vjcag" path="res://spores/field.gd" id="SporeField"]
+[ext_resource type="PackedScene" path="res://spores/walker.tscn" id="SporeWalker"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.087, 0.095, 0.109, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.77, 0.81, 0.88, 1)
+ambient_light_energy = 0.83
+
+[sub_resource type="ShaderMaterial" id="Ground"]
+render_priority = 0
+shader = ExtResource("2")
+
+[sub_resource type="StandardMaterial3D" id="Shale"]
+albedo_color = Color(0.49, 0.5, 0.52, 1)
+roughness = 0.92
+
+[sub_resource type="CapsuleMesh" id="Scale"]
+radius = 0.26
+height = 1.8
+
+[node name="Ash Basin" type="Node3D" unique_id=1495732986]
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1611706248]
+environment = SubResource("Env")
+
+[node name="Terrain" type="MeshInstance3D" parent="." unique_id=1287286748]
+material_override = SubResource("Ground")
+mesh = ExtResource("1")
+
+[node name="GroundBody" type="StaticBody3D" parent="." unique_id=1753152573]
+
+[node name="Crag Collision" type="CollisionShape3D" parent="GroundBody" unique_id=673039322]
+shape = ExtResource("6")
+
+[node name="Elevation" type="CollisionShape3D" parent="GroundBody" unique_id=1500865134]
+shape = ExtResource("3")
+
+[node name="Perimeter Crags" type="MeshInstance3D" parent="." unique_id=1641777724]
+material_override = SubResource("Ground")
+mesh = ExtResource("5")
+
+[node name="Fractured Shale" type="MultiMeshInstance3D" parent="." unique_id=146649488]
+material_override = SubResource("Shale")
+multimesh = ExtResource("4")
+
+[node name="Scale Reference 1.8m" type="MeshInstance3D" parent="." unique_id=1795821375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 11.35, -42)
+visible = false
+mesh = SubResource("Scale")
+
+[node name="Raking Sun" type="DirectionalLight3D" parent="." unique_id=2078631640]
+transform = Transform3D(-0.33273622, -0.4186519, 0.8449953, 0, 0.8960525, 0.44394812, -0.9430199, 0.14771762, -0.2981491, 0, 0, 0)
+light_color = Color(1, 0.965, 0.92, 1)
+light_energy = 1.75
+shadow_enabled = true
+directional_shadow_max_distance = 290.0
+
+[node name="Survey Camera" type="Camera3D" parent="." unique_id=1079804516]
+transform = Transform3D(0.9125172, 0.18342215, -0.36560732, 0, 0.89382154, 0.44842282, 0.4090384, -0.40919355, 0.8156275, -65, 84, 145)
+projection = 1
+current = true
+size = 93.0
+
+[node name="Spore Field" type="Node3D" parent="." unique_id=1816450315]
+script = ExtResource("SporeField")
+
+[node name="Walker Spawn" type="Marker3D" parent="Spore Field" unique_id=475573850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 10.45, -42)
+
+[node name="Walker" parent="Spore Field" unique_id=699896390 instance=ExtResource("SporeWalker")]

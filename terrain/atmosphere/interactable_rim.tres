@@ -1,0 +1,4 @@
+[gd_resource type="ShaderMaterial" format=3]
+[ext_resource type="Shader" path="res://terrain/atmosphere/interactable_rim.gdshader" id="Rim"]
+[resource]
+shader = ExtResource("Rim")

@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://terrain/mushrooms/puff_spores.gd" id="SporeVisibility"]
+
+[ext_resource type="Shader" path="res://terrain/mushrooms/puff_mote.gdshader" id="SporeSway"]
+
+[sub_resource type="Gradient" id="SoftDisc"]
+offsets = PackedFloat32Array(0, 0.22, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0.75, 1, 1, 1, 0.45, 1, 1, 1, 0.12, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="SporeTexture"]
+gradient = SubResource("SoftDisc")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[sub_resource type="ShaderMaterial" id="SporeMaterial"]
+render_priority = 1
+shader = ExtResource("SporeSway")
+shader_parameter/disc = SubResource("SporeTexture")
+
+[sub_resource type="QuadMesh" id="MoteQuad"]
+material = SubResource("SporeMaterial")
+size = Vector2(0.004, 0.004)
+
+[sub_resource type="Gradient" id="MoteFade"]
+offsets = PackedFloat32Array(0, 0.12, 0.65, 1)
+colors = PackedColorArray(0.16, 0.72, 0.78, 0, 0.16, 0.72, 0.78, 0.6, 0.12, 0.56, 0.70, 0.35, 0.10, 0.38, 0.56, 0)
+
+[sub_resource type="Curve" id="BurstDrag"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.4, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="BurstFade"]
+offsets = PackedFloat32Array(0, 0.005, 0.25, 0.65, 1)
+colors = PackedColorArray(0.16, 0.72, 0.78, 0, 0.16, 0.72, 0.78, 0.6, 0.14, 0.62, 0.76, 0.5, 0.10, 0.42, 0.64, 0.25, 0.10, 0.42, 0.64, 0)
+
+[node name="Puff Spores" type="Node3D"]
+position = Vector3(0.02, 0.76, 0)
+script = ExtResource("SporeVisibility")
+
+[node name="East Drift" type="CPUParticles3D" parent="."]
+position = Vector3(0.14, 0, 0)
+cast_shadow = 0
+amount = 18
+lifetime = 7.0
+preprocess = 7.0
+lifetime_randomness = 0.25
+local_coords = true
+draw_order = 2
+mesh = SubResource("MoteQuad")
+emission_shape = 4
+direction = Vector3(1, 0, 0)
+spread = 30.0
+flatness = 1.0
+gravity = Vector3(0.0007, -0.0007, 0.0003)
+initial_velocity_min = 0.018
+initial_velocity_max = 0.035
+scale_amount_min = 0.44
+scale_amount_max = 1.85
+color_ramp = SubResource("MoteFade")
+
+[node name="West Drift" type="CPUParticles3D" parent="."]
+position = Vector3(-0.14, 0, 0)
+cast_shadow = 0
+amount = 18
+lifetime = 7.0
+preprocess = 7.0
+lifetime_randomness = 0.25
+local_coords = true
+draw_order = 2
+mesh = SubResource("MoteQuad")
+emission_shape = 4
+direction = Vector3(-1, 0, 0)
+spread = 30.0
+flatness = 1.0
+gravity = Vector3(0.0007, -0.0007, 0.0003)
+initial_velocity_min = 0.018
+initial_velocity_max = 0.035
+scale_amount_min = 0.44
+scale_amount_max = 1.85
+color_ramp = SubResource("MoteFade")
+
+[node name="North Drift" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0, -0.14)
+cast_shadow = 0
+amount = 18
+lifetime = 7.0
+preprocess = 7.0
+lifetime_randomness = 0.25
+local_coords = true
+draw_order = 2
+mesh = SubResource("MoteQuad")
+emission_shape = 4
+direction = Vector3(0, 0, -1)
+spread = 30.0
+flatness = 1.0
+gravity = Vector3(0.0007, -0.0007, 0.0003)
+initial_velocity_min = 0.018
+initial_velocity_max = 0.035
+scale_amount_min = 0.44
+scale_amount_max = 1.85
+color_ramp = SubResource("MoteFade")
+
+[node name="South Drift" type="CPUParticles3D" parent="."]
+position = Vector3(0, 0, 0.14)
+cast_shadow = 0
+amount = 18
+lifetime = 7.0
+preprocess = 7.0
+lifetime_randomness = 0.25
+local_coords = true
+draw_order = 2
+mesh = SubResource("MoteQuad")
+emission_shape = 4
+direction = Vector3(0, 0, 1)
+spread = 30.0
+flatness = 1.0
+gravity = Vector3(0.0007, -0.0007, 0.0003)
+initial_velocity_min = 0.018
+initial_velocity_max = 0.035
+scale_amount_min = 0.44
+scale_amount_max = 1.85
+color_ramp = SubResource("MoteFade")
+
+[node name="Spore Burst" type="CPUParticles3D" parent="."]
+process_mode = 4
+visible = false
+cast_shadow = 0
+emitting = false
+amount = 288
+lifetime = 10.0
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.2
+local_coords = true
+draw_order = 2
+mesh = SubResource("MoteQuad")
+emission_shape = 5
+direction = Vector3(0, 0, 1)
+spread = 25.0
+gravity = Vector3(0.0007, -0.0007, 0.0003)
+initial_velocity_min = 0.026
+initial_velocity_max = 0.052
+damping_min = 0.045
+damping_max = 0.065
+damping_curve = SubResource("BurstDrag")
+scale_amount_min = 0.44
+scale_amount_max = 1.85
+color_ramp = SubResource("BurstFade")

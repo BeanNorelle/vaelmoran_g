@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://terrain/paths/stone_path.gd" id="1"]
+
+[node name="Stone Path" type="Node3D"]
+script = ExtResource("1")
+route_points = PackedVector3Array(20, 0, -47, 24, 0, -45, 28, 0, -43.4, 32, 0, -41.5, 35.5, 0, -41.6, 38, 0, -43, 41, 0, -42)
+path_seed = 248013

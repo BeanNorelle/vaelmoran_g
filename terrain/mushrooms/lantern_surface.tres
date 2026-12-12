@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://terrain/mushrooms/lantern_surface.gdshader" id="Shader"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/mushroom lantern 3d model_mushroom_lantern_3d_model_basecolor.jpg" id="Albedo"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/mushroom lantern 3d model_mushroom_lantern_3d_model_normal.png" id="Normal"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/mushroom lantern 3d model_mushroom_lantern_3d_model_rm.jpg" id="Surface"]
+
+[resource]
+shader = ExtResource("Shader")
+shader_parameter/base_color = ExtResource("Albedo")
+shader_parameter/normal_map = ExtResource("Normal")
+shader_parameter/roughness_metallic = ExtResource("Surface")

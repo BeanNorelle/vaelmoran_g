@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://terrain/paths/ground_cover/worn_ash_color.png" id="Color"]
+[ext_resource type="Texture2D" path="res://terrain/paths/ground_cover/worn_ash_normal_roughness.png" id="Relief"]
+
+[resource]
+resource_name = "Worn Ash"
+albedo_texture = ExtResource("Color")
+metallic_specular = 0.12
+roughness = 1.0
+roughness_texture = ExtResource("Relief")
+roughness_texture_channel = 3
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = ExtResource("Relief")
+texture_filter = 5

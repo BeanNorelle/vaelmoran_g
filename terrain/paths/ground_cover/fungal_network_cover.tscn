@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://terrain/paths/ground_cover/fungal_network.tres" id="Network"]
+
+[sub_resource type="PlaneMesh" id="Patch"]
+material = ExtResource("Network")
+size = Vector2(2, 2)
+
+[node name="Fungal Network Cover" type="Node3D"]
+
+[node name="Mycelium" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.018, 0)
+cast_shadow = 0
+mesh = SubResource("Patch")

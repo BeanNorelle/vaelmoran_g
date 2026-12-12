@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://h10lgkygeivv"]
+
+[ext_resource type="Texture2D" uid="uid://dk58culsnr31c" path="res://characters/female_character_4_tripo_image_39b78484-1ac6-4d12-b66a-0eaf1a8363d4_0_0.jpg" id="Albedo"]
+
+[ext_resource type="Shader" path="res://characters/walker_rim.gdshader" id="Rim"]
+
+[resource]
+resource_name = "Walker surface"
+shader = ExtResource("Rim")
+shader_parameter/pigment = ExtResource("Albedo")

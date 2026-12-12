@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://terrain/cliffface_mushroom_01_512_cliffface_mushroom_01_rm.jpg" id="1_irtkb"]
+[ext_resource type="Texture2D" path="res://terrain/cliffface_mushroom_01_512_cliffface_mushroom_01_normal.png" id="2_xrctj"]
+
+[ext_resource type="Texture2D" path="res://terrain/cliffface_mushroom_slate.png" id="Slate"]
+
+[ext_resource type="Shader" path="res://terrain/cliffface_biolume.gdshader" id="Biolume"]
+
+[resource]
+shader = ExtResource("Biolume")
+shader_parameter/slate = ExtResource("Slate")
+shader_parameter/surface_map = ExtResource("1_irtkb")
+shader_parameter/normals = ExtResource("2_xrctj")

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://terrain/mushrooms/biolume_surface.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/biolume_mint_02_512_biolume_mint_02_basecolor.jpg" id="pigment"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/biolume_mint_02_512_biolume_mint_02_normal.png" id="normal_map"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/biolume_mint_02_512_biolume_mint_02_rm.jpg" id="rough_metal"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/pigment = ExtResource("pigment")
+shader_parameter/normal_map = ExtResource("normal_map")
+shader_parameter/rough_metal = ExtResource("rough_metal")
+shader_parameter/glow_color = Color(0.521569, 0.670588, 0.568627, 1)
+shader_parameter/needs_blue_light = true
+shader_parameter/cap_height = 0.85467529296875

@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://terrain/mushrooms/biolume_teal_01_512.glb" id="teal"]
+[ext_resource type="PackedScene" path="res://terrain/mushrooms/biolume_mint_01_512.glb" id="mint"]
+[ext_resource type="PackedScene" path="res://terrain/mushrooms/biolume_purple_01_512.glb" id="purple"]
+
+[ext_resource type="PackedScene" path="res://terrain/mushrooms/biolume_mint_02_512.glb" id="mint02"]
+
+[ext_resource type="PackedScene" path="res://terrain/mushrooms/biolume_purple_02_512.glb" id="purple02"]
+
+[node name="Dwelling Biolume" type="Node3D"]
+
+[node name="Teal 01" parent="." instance=ExtResource("teal")]
+position = Vector3(35.1, 10.54942, -42.2)
+rotation = Vector3(0, 0.34907, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="Mint 02" parent="." instance=ExtResource("mint")]
+position = Vector3(35.8, 10.46369, -41.9)
+rotation = Vector3(0, 1.91986, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Purple 03" parent="." instance=ExtResource("purple")]
+position = Vector3(34.3, 10.68169, -41.5)
+rotation = Vector3(0, 3.40339, 0)
+scale = Vector3(0.9, 0.9, 0.9)
+
+[node name="Mint 04" parent="." instance=ExtResource("mint")]
+position = Vector3(35.4, 10.66673, -38.5)
+rotation = Vector3(0, 0.61087, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Teal 05" parent="." instance=ExtResource("teal")]
+position = Vector3(34.400002, 10.687933, -41.400002)
+rotation = Vector3(0, 4.50295, 0)
+scale = Vector3(1.0125, 1.0125, 1.0125)
+
+[node name="Purple 06" parent="." instance=ExtResource("purple")]
+position = Vector3(33.75, 10.775704, -42)
+rotation = Vector3(0, 1.65806, 0)
+scale = Vector3(0.612, 0.612, 0.612)
+
+[node name="Mint 07" parent="." instance=ExtResource("mint")]
+position = Vector3(36.900002, 10.619805, -37.400002)
+rotation = Vector3(0, 3.22886, 0)
+scale = Vector3(0.984, 0.984, 0.984)
+
+[node name="Mint 08" parent="." instance=ExtResource("mint")]
+position = Vector3(36.299999, 10.710052, -36.849998)
+rotation = Vector3(0, 0.90757, 0)
+scale = Vector3(0.6314, 0.6314, 0.6314)
+
+[node name="Teal 09" parent="." instance=ExtResource("teal")]
+position = Vector3(44.8, 10.42241, -39.1)
+rotation = Vector3(0, 2.79253, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+
+[node name="Mint 10" parent="." instance=ExtResource("mint")]
+position = Vector3(45.5, 10.42012, -39.3)
+rotation = Vector3(0, 5.14872, 0)
+scale = Vector3(0.96, 0.96, 0.96)
+
+[node name="Purple 11" parent="." instance=ExtResource("purple")]
+position = Vector3(46.2, 10.43028, -41.8)
+rotation = Vector3(0, 0.66323, 0)
+scale = Vector3(1.65, 1.65, 1.65)
+
+[node name="Purple 12" parent="." instance=ExtResource("purple")]
+position = Vector3(47.200001, 10.432461, -42.599998)
+rotation = Vector3(0, 3.28122, 0)
+scale = Vector3(0.6806, 0.6806, 0.6806)
+
+[node name="Teal 13" parent="." instance=ExtResource("teal")]
+position = Vector3(45.5, 10.428822, -47.299999)
+rotation = Vector3(0, 1.32645, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Mint 14" parent="." instance=ExtResource("mint")]
+position = Vector3(45.8, 10.42910, -45.7)
+rotation = Vector3(0, 3.87463, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Purple 15" parent="." instance=ExtResource("purple")]
+position = Vector3(37.5, 10.42662, -46.7)
+rotation = Vector3(0, 5.49779, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Ground Glow" type="OmniLight3D" parent="Teal 01"]
+position = Vector3(0, 0.42, 0)
+light_color = Color(0.337255, 0.541176, 0.682353, 1)
+light_energy = 0.42
+light_specular = 0.15
+omni_range = 2.4
+
+[node name="Ground Glow" type="OmniLight3D" parent="Purple 11"]
+position = Vector3(0, 0.42, 0)
+light_color = Color(0.337255, 0.541176, 0.682353, 1)
+light_energy = 0.42
+light_specular = 0.15
+omni_range = 2.4
+
+[node name="Ground Glow" type="OmniLight3D" parent="Mint 07"]
+position = Vector3(0, 0.42, 0)
+light_color = Color(0.521569, 0.670588, 0.568627, 1)
+light_energy = 0.42
+light_specular = 0.15
+omni_range = 2.4
+[node name="Mint Variant 02" parent="." instance=ExtResource("mint02")]
+position = Vector3(36.7, 10.72088, -35.7)
+rotation = Vector3(0, 1.72, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Purple Variant 02" parent="." instance=ExtResource("purple02")]
+position = Vector3(46.5, 10.43087, -40.5)
+rotation = Vector3(0, 2.65, 0)
+scale = Vector3(1.35, 1.35, 1.35)

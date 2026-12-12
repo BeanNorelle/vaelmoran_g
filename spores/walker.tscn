@@ -1,0 +1,51 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://spores/walker.gd" id="1"]
+[ext_resource type="PackedScene" path="res://characters/female_character_4.glb" id="Character"]
+[sub_resource type="CapsuleShape3D" id="Body"]
+resource_local_to_scene = true
+radius = 0.26
+height = 1.8
+[sub_resource type="Shader" id="ShadowShader"]
+code = "shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+void fragment() {
+    float radius = length((UV - 0.5) * 2.0);
+    ALBEDO = vec3(0.012, 0.018, 0.024);
+    ALPHA = 0.64 * (1.0 - smoothstep(0.19, 1.0, radius));
+}"
+
+[sub_resource type="ShaderMaterial" id="ShadowMaterial"]
+shader = SubResource("ShadowShader")
+
+[sub_resource type="PlaneMesh" id="Footprint"]
+material = SubResource("ShadowMaterial")
+size = Vector2(0.96, 0.70)
+
+[node name="Walker" type="CharacterBody3D"]
+script = ExtResource("1")
+floor_snap_length = 0.45
+floor_max_angle = 0.89
+[node name="Solid Ground Contact" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.9,0)
+shape = SubResource("Body")
+
+[node name="Contact Shadow" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Footprint")
+
+[node name="Figure" type="Node3D" parent="."]
+
+[node name="Female Character" parent="Figure" instance=ExtResource("Character")]
+rotation = Vector3(0, 3.14159265, 0)
+scale = Vector3(1.80088, 1.80088, 1.80088)
+
+[node name="Survey Lantern" type="OmniLight3D" parent="Figure"]
+position = Vector3(0.24, 1.05, -0.35)
+visible = false
+light_color = Color(0.42, 0.74, 0.78, 1)
+light_energy = 1.9
+light_specular = 0.42
+shadow_enabled = false
+distance_fade_enabled = false
+omni_range = 4.0
+omni_attenuation = 1.05

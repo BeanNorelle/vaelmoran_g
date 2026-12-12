@@ -1,0 +1,90 @@
+[gd_resource type="Terrain3DAssets" format=3 uid="uid://ct2mmdrg3d2rd"]
+
+[ext_resource type="Texture2D" uid="uid://k2i01nhqjpuk" path="res://terrain/paths/ground_cover/basin_base_albedo.png" id="BasinColor"]
+[ext_resource type="Texture2D" uid="uid://cffsnaiabn7y7" path="res://terrain/paths/ground_cover/basin_base_normal.png" id="BasinNormal"]
+[ext_resource type="Texture2D" uid="uid://e05hhonty1f6" path="res://terrain/paths/ground_cover/fungal_network_color.png" id="FungalColor"]
+[ext_resource type="Texture2D" uid="uid://by6y02lykgbh6" path="res://terrain/paths/ground_cover/fungal_network_normal_roughness.png" id="FungalNormal"]
+[ext_resource type="Texture2D" uid="uid://jrvwkc830cec" path="res://terrain/paths/ground_cover/slate_scree_albedo_height.png" id="SlateColor"]
+[ext_resource type="Texture2D" uid="uid://chjkd8vu5i0e6" path="res://terrain/paths/ground_cover/slate_scree_normal_roughness.png" id="SlateNormal"]
+[ext_resource type="Texture2D" uid="uid://bndxh3yvxcdyg" path="res://terrain/paths/ground_cover/spore_cover_albedo_height.png" id="SporeColor"]
+[ext_resource type="Texture2D" uid="uid://cuux6ha4o0eyc" path="res://terrain/paths/ground_cover/spore_cover_normal_roughness.png" id="SporeNormal"]
+[ext_resource type="Texture2D" uid="uid://cqphbeg8fjdyq" path="res://terrain/paths/ground_cover/worn_ash_albedo_height.png" id="WornColor"]
+[ext_resource type="Texture2D" uid="uid://d3a8wlwqmre7x" path="res://terrain/paths/ground_cover/worn_ash_normal_roughness.png" id="WornNormal"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bya11"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_j07wx"]
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_bya11")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ifknc"]
+transparency = 4
+cull_mode = 2
+vertex_color_use_as_albedo = true
+backlight_enabled = true
+backlight = Color(0.5, 0.5, 0.5, 1)
+distance_fade_mode = 1
+distance_fade_min_distance = 128.0
+distance_fade_max_distance = 96.0
+metadata/terrain3d_generated_material = true
+
+[sub_resource type="Terrain3DMeshAsset" id="Terrain3DMeshAsset_vnf1f"]
+id = 1
+generated_type = 1
+height_offset = 0.5
+density = 10.0
+material_override = SubResource("StandardMaterial3D_ifknc")
+last_lod = 0
+last_shadow_lod = 0
+lod0_range = 128.0
+
+[sub_resource type="Terrain3DTextureAsset" id="BasinLayer"]
+name = "Basin Ash"
+albedo_texture = ExtResource("BasinColor")
+normal_texture = ExtResource("BasinNormal")
+
+[sub_resource type="Terrain3DTextureAsset" id="WornLayer"]
+name = "Worn Ash"
+id = 1
+albedo_texture = ExtResource("WornColor")
+normal_texture = ExtResource("WornNormal")
+uv_scale = 1.0
+
+[sub_resource type="Terrain3DTextureAsset" id="SlateLayer"]
+name = "Slate Scree"
+id = 2
+albedo_texture = ExtResource("SlateColor")
+normal_texture = ExtResource("SlateNormal")
+uv_scale = 1.0
+
+[sub_resource type="Terrain3DTextureAsset" id="SporeLayer"]
+name = "Spore Cover"
+id = 3
+albedo_texture = ExtResource("SporeColor")
+normal_texture = ExtResource("SporeNormal")
+uv_scale = 1.0
+
+[sub_resource type="Terrain3DTextureAsset" id="FungalLayer"]
+name = "Fungal Network"
+id = 4
+albedo_texture = ExtResource("FungalColor")
+normal_texture = ExtResource("FungalNormal")
+uv_scale = 1.0
+
+[resource]
+mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_j07wx"), SubResource("Terrain3DMeshAsset_vnf1f")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("BasinLayer"), SubResource("WornLayer"), SubResource("SlateLayer"), SubResource("SporeLayer"), SubResource("FungalLayer")])

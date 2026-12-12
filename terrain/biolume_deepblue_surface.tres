@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://terrain/mushrooms/biolume_surface.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="res://terrain/biolume_deepblue_01_512_biolume_deepblue_01_basecolor.jpg" id="pigment"]
+[ext_resource type="Texture2D" path="res://terrain/biolume_deepblue_01_512_biolume_deepblue_01_normal.png" id="normal_map"]
+[ext_resource type="Texture2D" path="res://terrain/biolume_deepblue_01_512_biolume_deepblue_01_rm.jpg" id="rough_metal"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/pigment = ExtResource("pigment")
+shader_parameter/normal_map = ExtResource("normal_map")
+shader_parameter/rough_metal = ExtResource("rough_metal")
+shader_parameter/glow_color = Color(0.27, 0.52, 0.98, 1)
+shader_parameter/cap_height = 0.56872
+shader_parameter/glow_strength = 0.95
+shader_parameter/crown_depth = 0.24
+shader_parameter/cap_tint = 0.22
+shader_parameter/edge_boost = 0.45
+shader_parameter/underside = 0.4

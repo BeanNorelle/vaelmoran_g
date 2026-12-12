@@ -1,0 +1,649 @@
+extends Node
+class_name VaelmoraSurvivalLoop
+
+# Level side of the core survival loop. Placed once in a level; turns props that
+# are already there into the loop's stations:
+#   guano mounds      -> deposits you gather from (hold E; +Ctrl careful,
+#                        +Shift rushed), each with a quality
+#   mushroom beds     -> cultivation (E: Cremini, F: fibrous fungi, V: Violet Cap)
+#   the hearth        -> renders guano into lantern fuel (E)
+#   a carcass         -> a source of chitin (E)
+# Anywhere: G drops carried guano, B throws a Violet Cap to lure swarms off.
+# Dropped loads (and everything gathered, on collapse) become caches to recover.
+# It also places a guano swarm on guarded deposits, runs the HUD and handles collapse.
+# Numbers it shares with the rest of the game live in survival.gd.
+
+const P := preload("res://ui/inventory/inventory_palette.gd")
+const HUD := preload("res://survival/survival_hud.gd")
+
+@export var walker_path: NodePath
+@export var spawn_path: NodePath
+## Where the walker wakes after a collapse. Falls back to spawn_path.
+@export var respawn_path: NodePath
+@export_group("Guano deposits")
+@export var deposits: Array[NodePath] = []
+## One per deposit: depleted, common, rich or pristine.
+@export var deposit_quality: PackedStringArray = ["common", "rich", "depleted"]
+## Kilograms each deposit holds when full.
+@export var deposit_kg: PackedFloat32Array = [4.0, 6.0, 3.0]
+## Seconds for a deposit to regrow one kilogram (provisional).
+@export var regrow_seconds_per_kg := 120.0
+@export_group("Cultivation")
+@export var beds: Array[NodePath] = []
+## Index of a bed that starts ready to harvest, so day one opens with food.
+@export var starter_bed := 0
+@export var cremini_seconds := 60.0
+@export var fibre_seconds := 90.0
+@export var violet_seconds := 120.0
+## Seconds a thrown Violet Cap holds a swarm.
+@export var lure_seconds := 15.0
+@export_group("Dwelling")
+@export var hearth: NodePath
+## Distance from the hearth that still counts as being at the dwelling.
+@export var dwelling_radius := 9.0
+@export_group("Creatures")
+@export var chitin_source: NodePath
+@export var chitin_per_harvest := 2
+@export var chitin_regrow_seconds := 240.0
+## Deposits (by index in the list above) that a guano swarm guards. Abandoned
+## roosts (depleted guano) have none.
+@export var swarm_deposits: PackedInt32Array = [0, 1]
+
+const STAGES := 4
+const CROP_NAME := {"cremini": "Cremini", "fungal_thread": "fibre fungi", "violet_cap": "Violet Caps"}
+
+var survival: Node
+var walker: Node3D
+var hud: CanvasLayer
+var _stations: Array[Dictionary] = []
+var _focus: Dictionary = {}
+var _gather_progress := 0.0
+var _gather_block := 0.0
+var _hearth_reserve_ml := 0.0
+var swarms: Array[VaelmoraGuanoSwarm] = []
+
+
+func _ready() -> void:
+	survival = get_node("/root/Survival")
+	walker = get_node_or_null(walker_path) as Node3D
+	if walker == null:
+		push_warning("Survival loop: no walker at %s" % walker_path)
+		return
+	survival.active = true
+	survival.died.connect(_on_died)
+	_build_stations()
+	hud = HUD.new()
+	hud.walker = walker
+	add_child(hud)
+	_spawn_swarm.call_deferred()
+	await get_tree().create_timer(1.2).timeout
+	survival.say("Light keeps you alive today.  Cultivation keeps you alive tomorrow.  Guano makes both possible.", P.MYCELIUM_WHITE)
+	await get_tree().create_timer(5.5).timeout
+	survival.say("A bed by the dwelling is ready to harvest.", P.BIO_TEAL)
+
+
+func _exit_tree() -> void:
+	if survival != null:
+		survival.active = false
+
+
+# --------------------------------------------------------------- stations
+
+func _build_stations() -> void:
+	for i in deposits.size():
+		var node := get_node_or_null(deposits[i]) as Node3D
+		if node == null:
+			continue
+		var kg: float = deposit_kg[i] if i < deposit_kg.size() else 4.0
+		_stations.append({
+			"kind": "deposit", "node": node, "radius": _reach_of(node),
+			"quality": deposit_quality[i] if i < deposit_quality.size() else "common",
+			"kg": kg, "max_kg": kg, "base_scale": node.scale,
+		})
+	for i in beds.size():
+		var node := get_node_or_null(beds[i]) as Node3D
+		if node == null:
+			continue
+		var bed := {"kind": "bed", "node": node, "radius": _reach_of(node),
+			"crop": "", "elapsed": 0.0, "duration": 0.0, "yield": 0, "item": ""}
+		bed["label"] = _bed_label(node)
+		if i == starter_bed:
+			bed.crop = "cremini"
+			bed.duration = cremini_seconds
+			bed.elapsed = cremini_seconds
+			bed.yield = 5
+			bed.item = "cremini"
+		_stations.append(bed)
+		_update_bed_visual(bed)
+	var h := get_node_or_null(hearth) as Node3D
+	if h != null:
+		_stations.append({"kind": "hearth", "node": h, "radius": 2.6})
+	var c := get_node_or_null(chitin_source) as Node3D
+	if c != null:
+		_stations.append({"kind": "carcass", "node": c, "radius": _reach_of(c), "ready": true, "regrow": 0.0})
+
+
+# Reach from the prop's footprint, since the props are scaled very differently.
+func _reach_of(node: Node3D) -> float:
+	var r := 0.0
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := child as MeshInstance3D
+		var box := mesh.global_transform * mesh.get_aabb()
+		var o := node.global_position
+		r = maxf(r, maxf(maxf(absf(box.position.x - o.x), absf(box.end.x - o.x)), maxf(absf(box.position.z - o.z), absf(box.end.z - o.z))))
+	return clampf(r, 0.6, 4.0) + 1.1
+
+
+func _bed_label(node: Node3D) -> Label3D:
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = true
+	l.pixel_size = 0.0016
+	l.font_size = 26
+	l.outline_size = 6
+	l.outline_modulate = Color(P.ABYSSAL_BLACK, 0.8)
+	l.modulate = Color(P.BIO_TEAL, 0.85)
+	add_child(l)
+	l.global_position = node.global_position + Vector3.UP * 1.6
+	return l
+
+
+func _spawn_swarm() -> void:
+	for index in swarm_deposits:
+		if index < 0 or index >= deposits.size():
+			continue
+		var pile := get_node_or_null(deposits[index]) as Node3D
+		if pile == null:
+			continue
+		var swarm := VaelmoraGuanoSwarm.new()
+		swarm.name = "Guano Swarm %d" % index
+		swarm.setup(pile, walker)
+		# Smaller deposits feed smaller swarms; richer ones guard harder.
+		var kg: float = deposit_kg[index] if index < deposit_kg.size() else 4.0
+		var size := clampf(kg / 6.0, 0.4, 1.0)
+		swarm.workers = roundi(swarm.workers * size)
+		swarm.carriers = roundi(swarm.carriers * size)
+		swarm.gorged = roundi(swarm.gorged * size)
+		var quality: String = deposit_quality[index] if index < deposit_quality.size() else "common"
+		swarm.aggression = survival.QUALITY_SENSITIVITY.get(quality, 1.0)
+		swarm.damage_scale = lerpf(0.6, 1.0, size)
+		swarm.pursuit_reach = lerpf(0.8, 1.2, inverse_lerp(0.7, 1.6, swarm.aggression))
+		add_child(swarm)
+		swarms.append(swarm)
+
+
+# --------------------------------------------------------------- per frame
+
+func _process(delta: float) -> void:
+	if walker == null:
+		return
+	_grow(delta)
+	var h: Variant = _first("hearth")
+	survival.at_dwelling = walker.call("in_dwelling") or (h != null and _flat_distance(h.node) < dwelling_radius)
+	_focus = _nearest()
+	_gather_block = maxf(0.0, _gather_block - delta)
+	if not _focus.is_empty() and _focus.kind == "deposit" and Input.is_physical_key_pressed(KEY_E) and _gather_block <= 0.0:
+		# Gathering is a commitment: progress builds while E is held and is lost
+		# if you let go before a handful comes free.
+		var seconds: float = survival.PACE_SECONDS_PER_KG[_pace()] * _unit()
+		_gather_progress += delta / seconds
+		if _gather_progress >= 1.0:
+			_gather_progress = 0.0
+			_gather(_focus)
+	else:
+		_gather_progress = 0.0
+	_update_prompt()
+	_update_swarm_meter()
+
+
+func _grow(delta: float) -> void:
+	for s in _stations:
+		match s.kind:
+			"deposit":
+				if s.kg < s.max_kg:
+					s.kg = minf(s.max_kg, s.kg + delta / regrow_seconds_per_kg)
+					_update_deposit_visual(s)
+			"bed":
+				if s.crop != "" and s.elapsed < s.duration:
+					var before := _stage(s)
+					s.elapsed = minf(s.duration, s.elapsed + delta)
+					if s.elapsed >= s.duration:
+						_update_bed_visual(s)
+						if _flat_distance(s.node) > 6.0:
+							survival.say("%s ready in the dwelling beds." % _crop_name(s.item), P.BIO_TEAL)
+					elif _stage(s) != before:
+						_update_bed_visual(s)
+			"carcass":
+				if not s.ready:
+					s.regrow -= delta
+					if s.regrow <= 0.0:
+						s.ready = true
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if key.physical_keycode == KEY_G:
+		drop_guano()
+		get_viewport().set_input_as_handled()
+		return
+	if key.physical_keycode == KEY_B:
+		throw_bait()
+		get_viewport().set_input_as_handled()
+		return
+	if _focus.is_empty():
+		return
+	if key.physical_keycode == KEY_E:
+		if _focus.kind != "deposit":
+			_primary(_focus)
+		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == KEY_F and _focus.kind == "bed":
+		if _focus.crop == "":
+			_plant(_focus, "fungal_thread")
+		get_viewport().set_input_as_handled()
+	elif key.physical_keycode == KEY_V and _focus.kind == "bed":
+		if _focus.crop == "":
+			_plant(_focus, "violet_cap")
+		get_viewport().set_input_as_handled()
+
+
+func _nearest() -> Dictionary:
+	var best := {}
+	var best_d := INF
+	for s in _stations:
+		var d := _flat_distance(s.node)
+		if d < s.radius and d < best_d:
+			best = s
+			best_d = d
+	return best
+
+
+func _flat_distance(node: Node3D) -> float:
+	var a := walker.global_position
+	var b := node.global_position
+	return Vector2(a.x - b.x, a.z - b.z).length()
+
+
+func _first(kind: String) -> Variant:
+	for s in _stations:
+		if s.kind == kind:
+			return s
+	return null
+
+
+# ---------------------------------------------------------------- actions
+
+func _primary(s: Dictionary) -> void:
+	match s.kind:
+		"bed":
+			if s.crop == "":
+				_plant(s, "cremini")
+			elif s.elapsed >= s.duration:
+				_harvest(s)
+		"hearth":
+			_render_fuel()
+		"carcass":
+			_pry_chitin(s)
+		"cache":
+			_recover(s)
+
+
+func _gather(s: Dictionary) -> void:
+	if s.kg < _unit():
+		survival.say("The deposit is scraped bare. It will build up again.", P.TEXT_MUTED)
+		_gather_block = 2.0
+		return
+	if survival.guano_room_units() <= 0:
+		var cap: float = survival.guano_capacity()
+		survival.say("You can't carry more than %.0f kg of guano%s." % [cap, " by hand" if cap <= 2.0 else ""], P.AMBER)
+		_gather_block = 2.0
+		return
+	var left: int = survival.inventory().add("guano_" + s.quality, 1)
+	if left > 0:
+		survival.say("No room in the pack.", P.AMBER)
+		_gather_block = 2.0
+		return
+	s.kg -= _unit()
+	_update_deposit_visual(s)
+	var pace := _pace()
+	survival.guano_taken.emit(s.node, survival.PACE_AGITATION_PER_KG[pace] * _unit())
+	# Scraping is loud, rushing louder: it carries through the spore field.
+	var field := walker.get("field") as Node
+	if field != null and field.has_signal("airborne_disturbance") and pace != survival.Pace.CAREFUL:
+		field.emit_signal("airborne_disturbance", s.node.global_position, (3.0 if pace == survival.Pace.NORMAL else 6.0) + survival.noise() * 6.0)
+
+
+func _pace() -> int:
+	if Input.is_physical_key_pressed(KEY_CTRL):
+		return survival.Pace.CAREFUL
+	if Input.is_physical_key_pressed(KEY_SHIFT):
+		return survival.Pace.RUSHED
+	return survival.Pace.NORMAL
+
+
+func _unit() -> float:
+	return survival.GUANO_UNIT_KG
+
+
+func _plant(s: Dictionary, item: String) -> void:
+	var taken: Dictionary = survival.take_guano(2, true)
+	if taken.is_empty():
+		survival.say("Planting needs 1 kg of guano.", P.AMBER)
+		return
+	var per_kg: int = survival.yield_for(taken)
+	s.crop = item
+	s.item = item
+	s.elapsed = 0.0
+	match item:
+		"cremini":
+			s.duration = cremini_seconds
+			s.yield = per_kg
+		"fungal_thread":
+			# Fibrous fungi give two strands of fibre per mushroom-equivalent.
+			s.duration = fibre_seconds
+			s.yield = per_kg * 2
+		"violet_cap":
+			# Violet Caps are slow and sparse: bait costs real cultivation.
+			s.duration = violet_seconds
+			s.yield = maxi(1, int(per_kg / 3.0))
+	_update_bed_visual(s)
+	survival.say("Planted %s on %s.  Ready in %d s." % [_crop_name(item), _describe_taken(taken), roundi(s.duration)], P.BIO_TEAL)
+
+
+func _harvest(s: Dictionary) -> void:
+	var left: int = survival.inventory().add(s.item, s.yield)
+	var got: int = s.yield - left
+	if got <= 0:
+		survival.say("No room in the pack.", P.AMBER)
+		return
+	if left > 0:
+		s.yield = left
+		survival.say("Harvested %d %s.  %d left in the bed." % [got, _crop_name(s.item), left], P.AMBER)
+		return
+	survival.say("Harvested %d %s." % [got, _crop_name(s.item)], P.BIO_TEAL)
+	s.crop = ""
+	s.item = ""
+	_update_bed_visual(s)
+
+
+func _render_fuel() -> void:
+	# Worst guano first: quality only matters for growing, so keep the best for beds.
+	var taken: Dictionary = survival.take_guano(2, false)
+	if taken.is_empty():
+		survival.say("Rendering fuel needs 1 kg of guano.", P.AMBER)
+		return
+	_hearth_reserve_ml += survival.FUEL_ML_PER_KG
+	var flasks := int(_hearth_reserve_ml / survival.FLASK_ML)
+	_hearth_reserve_ml -= flasks * survival.FLASK_ML
+	survival.inventory().add("lumen_oil", flasks)
+	survival.say("Rendered %s into %d ml of lantern fuel  (%d flasks)." % [_describe_taken(taken), roundi(flasks * survival.FLASK_ML), flasks], P.BIO_TEAL)
+
+
+func _pry_chitin(s: Dictionary) -> void:
+	if not s.ready:
+		survival.say("Nothing left worth prying loose. Scavengers will strip more shell in time.", P.TEXT_MUTED)
+		return
+	survival.inventory().add("chitin_shard", chitin_per_harvest)
+	s.ready = false
+	s.regrow = chitin_regrow_seconds
+	survival.say("Pried %d chitin shards from the carcass." % chitin_per_harvest, P.BIO_TEAL)
+
+
+func _on_died(dropped: Dictionary) -> void:
+	if not dropped.is_empty():
+		_make_cache(walker.global_position, dropped, "Where you fell")
+	for swarm in swarms:
+		if swarm.state in [VaelmoraGuanoSwarm.State.ATTACK, VaelmoraGuanoSwarm.State.PURSUIT, VaelmoraGuanoSwarm.State.DISTRACTED]:
+			swarm._enter(VaelmoraGuanoSwarm.State.RETURN)
+		swarm.exposure = 0.0
+	var spawn := get_node_or_null(respawn_path) as Node3D
+	if spawn == null:
+		spawn = get_node_or_null(spawn_path) as Node3D
+	if spawn == null:
+		return
+	walker.global_position = spawn.global_position + Vector3.UP * 0.3
+	(walker as CharacterBody3D).velocity = Vector3.ZERO
+	walker.set("swarm_contact", false)
+
+
+# ------------------------------------------------------- drops and bait
+
+## Drops all carried guano at the walker's feet: full speed back, load left behind.
+func drop_guano() -> void:
+	var dropped := {}
+	for q in survival.QUALITY_ORDER:
+		var n: int = survival.guano_units(q)
+		if n > 0:
+			dropped["guano_" + q] = survival.inventory().remove("guano_" + q, n)
+	if dropped.is_empty():
+		survival.say("You aren't carrying any guano.", P.TEXT_MUTED)
+		return
+	var kg := 0.0
+	for id in dropped:
+		kg += dropped[id] * _unit()
+	_make_cache(walker.global_position, dropped, "Dropped load")
+	survival.say("You let %.1f kg of guano fall and run light." % kg, P.AMBER)
+
+
+## Throws a Violet Cap a few metres ahead. Stirred swarms in reach chase it.
+func throw_bait() -> void:
+	if survival.inventory().total_of("violet_cap") <= 0:
+		survival.say("No Violet Caps to throw. Grow them in the dwelling beds (V).", P.TEXT_MUTED)
+		return
+	survival.inventory().remove("violet_cap", 1)
+	var figure := walker.get_node_or_null(^"Figure") as Node3D
+	var ahead := (figure.global_basis.z if figure != null else Vector3.FORWARD)
+	ahead.y = 0.0
+	var at := walker.global_position + ahead.normalized() * 3.0
+	var bait := _bait_visual()
+	add_child(bait)
+	bait.global_position = at + Vector3.UP * 0.15
+	var lured := 0
+	for swarm in swarms:
+		if swarm.lure(bait.global_position, lure_seconds):
+			lured += 1
+	if lured == 0:
+		survival.say("The Violet Cap lands. Nothing stirred is near enough to care.", P.TEXT_MUTED)
+	var t := create_tween()
+	t.tween_interval(lure_seconds)
+	t.tween_property(bait, "scale", Vector3.ONE * 0.01, 1.0)
+	t.tween_callback(bait.queue_free)
+
+
+func _bait_visual() -> Node3D:
+	var root := Node3D.new()
+	var cap := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.14
+	mesh.height = 0.16
+	cap.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.36, 0.22, 0.42)
+	mat.emission_enabled = true
+	mat.emission = Color(0.62, 0.38, 0.86)
+	mat.emission_energy_multiplier = 1.4
+	cap.material_override = mat
+	root.add_child(cap)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.62, 0.4, 0.9)
+	light.light_energy = 0.8
+	light.omni_range = 2.2
+	root.add_child(light)
+	return root
+
+
+func _make_cache(at: Vector3, items: Dictionary, label_text: String) -> void:
+	var node := Node3D.new()
+	node.name = "Cache"
+	add_child(node)
+	node.global_position = at
+	var bundle := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.28
+	mesh.height = 0.3
+	bundle.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.32, 0.26, 0.2)
+	mat.emission_enabled = true
+	mat.emission = Color(P.AMBER)
+	mat.emission_energy_multiplier = 0.25
+	bundle.material_override = mat
+	bundle.position.y = 0.12
+	node.add_child(bundle)
+	var label := _bed_label(node)
+	label.modulate = Color(P.AMBER, 0.9)
+	label.global_position = at + Vector3.UP * 1.0
+	var s := {"kind": "cache", "node": node, "radius": 1.6, "items": items, "label": label, "title": label_text}
+	_stations.append(s)
+	_update_cache_label(s)
+
+
+func _recover(s: Dictionary) -> void:
+	var items: Dictionary = s.items
+	var got := 0
+	for id in items.keys():
+		var want: int = items[id]
+		if VaelmoraItems.def(id).get("category", "") == "guano":
+			want = mini(want, survival.guano_room_units())
+		if want <= 0:
+			continue
+		var left: int = survival.inventory().add(id, want)
+		got += want - left
+		items[id] -= want - left
+		if items[id] <= 0:
+			items.erase(id)
+	if items.is_empty():
+		survival.say("You recover everything you left.", P.BIO_TEAL)
+		_stations.erase(s)
+		s.label.queue_free()
+		s.node.queue_free()
+	elif got > 0:
+		survival.say("You recover what you can carry. The rest stays.", P.AMBER)
+		_update_cache_label(s)
+	else:
+		survival.say("No room to carry any of it.", P.AMBER)
+
+
+func _cache_summary(items: Dictionary) -> String:
+	var kg := 0.0
+	var other := 0
+	for id in items:
+		if VaelmoraItems.def(id).get("category", "") == "guano":
+			kg += items[id] * _unit()
+		else:
+			other += items[id]
+	var parts := PackedStringArray()
+	if kg > 0.0:
+		parts.append("%.1f kg guano" % kg)
+	if other > 0:
+		parts.append("%d materials" % other)
+	return "  ·  ".join(parts)
+
+
+func _update_cache_label(s: Dictionary) -> void:
+	(s.label as Label3D).text = "%s\n%s" % [s.title, _cache_summary(s.items)]
+
+
+# ------------------------------------------------------------ swarm meter
+
+func _update_swarm_meter() -> void:
+	var best: VaelmoraGuanoSwarm = null
+	var best_score := -1.0
+	for swarm in swarms:
+		var d := walker.global_position.distance_to(swarm.global_position + swarm._home)
+		var score := swarm.agitation + (100.0 if swarm.state in [VaelmoraGuanoSwarm.State.ATTACK, VaelmoraGuanoSwarm.State.PURSUIT] else 0.0) - d
+		if (d < 12.0 or swarm.agitation > 0.5 or swarm.state != VaelmoraGuanoSwarm.State.DORMANT) and score > best_score:
+			best = swarm
+			best_score = score
+	if best == null:
+		hud.set_swarm(0.0, "", false)
+		return
+	var text := "%d%%  ·  %s" % [roundi(best.agitation), best.STATE_NAME[best.state]]
+	if best.exposure > 0.05:
+		text += "  ·  stinging %d%%/s" % roundi(VaelmoraGuanoSwarm.exposure_rate(best.exposure) * best.damage_scale * (1.0 - survival.swarm_ward()))
+	hud.set_swarm(best.agitation / 100.0, text, true)
+
+
+# ----------------------------------------------------------------- visuals
+
+func _update_deposit_visual(s: Dictionary) -> void:
+	var full: float = s.kg / s.max_kg
+	var base: Vector3 = s.base_scale
+	s.node.scale = Vector3(base.x, base.y * lerpf(0.35, 1.0, full), base.z)
+
+
+func _stage(s: Dictionary) -> int:
+	if s.crop == "":
+		return 0
+	return mini(STAGES, int(s.elapsed / s.duration * STAGES) + 1)
+
+
+func _update_bed_visual(s: Dictionary) -> void:
+	var node: Node = s.node
+	var label: Label3D = s.label
+	if s.crop == "":
+		node.set("growth_state", 0)
+		label.text = ""
+	elif s.elapsed >= s.duration:
+		node.set("growth_state", 2)
+		label.text = "%s  ·  ready" % _crop_name(s.item)
+	else:
+		node.set("growth_state", 1)
+		var stage := _stage(s)
+		label.text = "●".repeat(stage) + "○".repeat(STAGES - stage)
+
+
+func _crop_name(item: String) -> String:
+	return CROP_NAME.get(item, item)
+
+
+func _describe_taken(taken: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for q in taken:
+		parts.append("%.1f kg %s" % [taken[q] * survival.GUANO_UNIT_KG, q])
+	return " + ".join(parts) + " guano"
+
+
+# ------------------------------------------------------------------ prompt
+
+func _update_prompt() -> void:
+	if _focus.is_empty():
+		hud.set_prompt("", "")
+		return
+	var s := _focus
+	match s.kind:
+		"deposit":
+			var q: String = s.quality
+			var info := "%s guano  ·  %d mushrooms/kg  ·  %.1f kg here" % [q.capitalize(), survival.QUALITY_YIELD[q], s.kg]
+			var carry := "%.1f / %.0f kg carried" % [survival.guano_kg(), survival.guano_capacity()]
+			if _gather_progress > 0.0:
+				var pace := _pace()
+				hud.set_prompt("%s gathering  %s" % [survival.PACE_NAME[pace], _progress_bar(_gather_progress)],
+					"%.0f s per kg  ·  +%d%% agitation per kg     %s" % [survival.PACE_SECONDS_PER_KG[pace], roundi(survival.PACE_AGITATION_PER_KG[pace]), carry])
+			else:
+				hud.set_prompt("Hold E  Gather      + Ctrl  careful      + Shift  rushed", info + "     " + carry)
+		"bed":
+			if s.crop == "":
+				var have: float = survival.guano_kg()
+				hud.set_prompt("E  Plant Cremini      F  Fibre fungi      V  Violet Caps",
+					"Uses 1 kg guano, best first  ·  %.1f kg carried" % have if have >= 1.0 else "Needs 1 kg guano  ·  %.1f kg carried" % have)
+			elif s.elapsed >= s.duration:
+				hud.set_prompt("E  Harvest %d %s" % [s.yield, _crop_name(s.item)], "")
+			else:
+				hud.set_prompt("%s growing" % _crop_name(s.item).capitalize(),
+					"Stage %d / %d  ·  %d s left  ·  %d expected" % [_stage(s), STAGES, ceili(s.duration - s.elapsed), s.yield])
+		"hearth":
+			hud.set_prompt("E  Render 1 kg guano into fuel",
+				"%d ml per kg, worst guano first  ·  %.1f kg carried" % [roundi(survival.FUEL_ML_PER_KG), survival.guano_kg()])
+		"cache":
+			hud.set_prompt("E  Recover your load", "%s  ·  %s" % [s.title, _cache_summary(s.items)])
+		"carcass":
+			hud.set_prompt("E  Pry chitin" if s.ready else "Stripped carcass",
+				"" if s.ready else "More in %d s" % ceili(s.regrow))
+
+
+func _progress_bar(f: float) -> String:
+	var n := clampi(int(f * 10.0), 0, 10)
+	return "▰".repeat(n) + "▱".repeat(10 - n)

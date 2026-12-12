@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://d0foy5yycd10i"]
+
+[ext_resource type="Texture2D" uid="uid://cniqrfbokbgm5" path="res://terrain/mushrooms/mushroom_bed_2_tripo_image_e904dcd0-ef09-40c8-869b-9ae2508e0ff0_0_0.jpg" id="Albedo"]
+[ext_resource type="Texture2D" uid="uid://dx2f6dvb7fbou" path="res://terrain/mushrooms/mushroom_bed_2_emission.png" id="CapGlow"]
+[ext_resource type="Texture2D" uid="uid://b4f6uu2ibu3b6" path="res://terrain/mushrooms/mushroom_bed_2_roughness.png" id="Roughness"]
+
+[ext_resource type="Shader" path="res://terrain/mushrooms/bed_caps.gdshader" id="Shader"]
+[resource]
+shader = ExtResource("Shader")
+shader_parameter/pigment = ExtResource("Albedo")
+shader_parameter/caps = ExtResource("CapGlow")
+shader_parameter/roughness_map = ExtResource("Roughness")
+shader_parameter/glow_strength = 0.65

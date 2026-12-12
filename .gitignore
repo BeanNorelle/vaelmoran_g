@@ -1,0 +1,26 @@
+# Godot import cache and editor state: rebuilt automatically on open.
+.godot/
+*.translation
+
+# Export output and per-machine export settings.
+/build/
+/export/
+export_credentials.cfg
+
+# Blender autosaves and backups.
+*.blend1
+*.blend2
+
+# Godot/OS scratch files.
+*.tmp
+*.TMP
+~*
+Thumbs.db
+.DS_Store
+
+# Manual backups, now replaced by git history.
+/_backup/
+
+# Screenshots dropped in the project root.
+/shot.png
+/shot.png.import

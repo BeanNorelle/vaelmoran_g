@@ -1,0 +1,57 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Vaelmora • Ash Basin"
+run/main_scene="res://terrain/basin_sculpt.tscn"
+config/features=PackedStringArray("4.7")
+
+[autoload]
+
+Construction="*res://editor/ConstructionAutoload.gd"
+Inventory="*res://ui/inventory/inventory_screen.gd"
+Survival="*res://survival/survival.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+lights_and_shadows/positional_shadow/soft_shadow_filter_quality=3
+anti_aliasing/quality/msaa_3d=1
+limits/opengl/max_lights_per_object=24
+mesh_lod/lod_change/threshold_pixels=3.0
+
+[shader_globals]
+
+cave_walker={
+"type": "vec4",
+"value": Vector4(0, 0, 0, -1)
+}
+cave_blue_lamp_a={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cave_blue_lamp_b={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}

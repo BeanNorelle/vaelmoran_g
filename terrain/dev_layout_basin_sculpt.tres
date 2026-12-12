@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="VaelmoraDevLayout" format=3]
+
+[ext_resource type="Script" path="res://editor/PropRecord.gd" id="1_myxe1"]
+[ext_resource type="Script" path="res://editor/DevLayout.gd" id="2_vthva"]
+
+[sub_resource type="Resource" id="Resource_wdwyp"]
+script = ExtResource("1_myxe1")
+uid = "p-0000"
+scene_path = "res://terrain/mushrooms/biolume_mint_02_512.glb"
+transform = Transform3D(0.9997361, -0.021545602, 0.007979348, 0.022975704, 0.9375084, -0.34720337, -4.656613e-10, 0.34729505, 0.93775594, 46, 10.404554, -34)
+category = 7
+note = "placed"
+placed_at = "2026-12-05 11:10:55"
+
+[sub_resource type="Resource" id="Resource_myxe1"]
+script = ExtResource("1_myxe1")
+uid = "p-0001"
+scene_path = "res://terrain/mushrooms/mushroom_bed_1.glb"
+transform = Transform3D(0.97423583, -0.2254916, 0.0042611654, 0.22553186, 0.9740619, -0.018407065, 0, 0.018893851, 0.9998215, 40, 9.053409, -28)
+category = 1
+note = "placed"
+placed_at = "2026-12-05 12:32:03"
+
+[sub_resource type="Resource" id="Resource_vthva"]
+script = ExtResource("1_myxe1")
+uid = "p-0002"
+scene_path = "res://terrain/mushrooms/mushroom_bed_1.glb"
+transform = Transform3D(0.9999854, -0.005415457, -5.861371e-05, 0.005415774, 0.9999268, 0.010822617, 3.637979e-12, -0.010822776, 0.99994147, 42, 10.449995, -38)
+category = 1
+note = "placed"
+placed_at = "2026-12-05 12:32:15"
+
+[sub_resource type="Resource" id="Resource_f6eh2"]
+script = ExtResource("1_myxe1")
+uid = "p-0003"
+scene_path = "res://terrain/mushrooms/mushroom_bed_1.glb"
+transform = Transform3D(0.9982191, 0.059612364, 0.002258238, -0.059655122, 0.9975036, 0.03778747, 0, -0.037854888, 0.99928325, 38, 10.593212, -36)
+category = 1
+note = "placed"
+placed_at = "2026-12-05 12:32:17"
+
+[sub_resource type="Resource" id="Resource_o3r7y"]
+script = ExtResource("1_myxe1")
+uid = "p-0004"
+scene_path = "res://terrain/mushrooms/mushroom_bed_1.glb"
+transform = Transform3D(0.9998868, 0.015044398, 0.00030705435, -0.015047532, 0.9996786, 0.02040332, 0, -0.02040563, 0.99979174, 38, 10.484359, -40)
+category = 1
+note = "placed"
+placed_at = "2026-12-05 12:32:18"
+
+[sub_resource type="Resource" id="Resource_h1lva"]
+script = ExtResource("1_myxe1")
+uid = "p-0005"
+scene_path = "res://terrain/mushrooms/mushroom_bed_1.glb"
+transform = Transform3D(0.99998814, 0.00487638, 5.1459723e-05, -0.0048766513, 0.99993247, 0.010552142, 3.637979e-12, -0.010552267, 0.9999443, 44, 10.44832, -38)
+category = 1
+note = "placed"
+placed_at = "2026-12-05 12:32:48"
+
+[resource]
+script = ExtResource("2_vthva")
+level_scene = "res://terrain/basin_sculpt.tscn"
+props = Array[ExtResource("1_myxe1")]([SubResource("Resource_wdwyp"), SubResource("Resource_myxe1"), SubResource("Resource_vthva"), SubResource("Resource_f6eh2"), SubResource("Resource_o3r7y"), SubResource("Resource_h1lva")])
+keepout = Array[Dictionary]([{
+"name": "Walker Spawn",
+"position": Vector3(39.097588, 10.710566, -38.721684),
+"radius": 7.0
+}, {
+"name": "mushroom lantern 3d model2",
+"position": Vector3(35.5, 10.579685, -39.6),
+"radius": 7.0
+}, {
+"name": "lantern_light",
+"position": Vector3(36.142082, 12.922654, -39.215588),
+"radius": 7.0
+}, {
+"name": "Entrance Lantern",
+"position": Vector3(40.83213, 11.923513, -41.4039),
+"radius": 7.0
+}, {
+"name": "Lantern Light",
+"position": Vector3(40.617775, 11.923513, -41.322685),
+"radius": 7.0
+}, {
+"name": "Survey Lantern",
+"position": Vector3(36.925602, 11.619711, -39.056305),
+"radius": 7.0
+}])
+environment = {
+&"ambient": {
+"ambient_color": Color(0.17204285, 0.20448598, 0.21627694, 1),
+"ambient_energy": 0.95,
+"bloom": 0.0,
+"directional_energy": 0.43,
+"preset": 1
+},
+&"fog": {
+"clear_radius": 5.5,
+"color": Color(0.1254902, 0.15686275, 0.1882353, 1),
+"density": 2.39,
+"falloff": 1.5,
+"height_fog": 1.0,
+"maximum": 40.0,
+"preview": false,
+"stops": Vector4(0.85, 0.6, 0.35, 0.1),
+"transition": 12.4
+},
+&"glow": {
+"biolume_gain": 1.0,
+"light_gain": 1.0
+},
+&"spore": {
+"base_compaction": 0.12,
+"casts_shadows": false,
+"detailed_radius": 9.0,
+"maximum_depth": 0.75,
+"particle_intensity": 1.0,
+"recovery_rate": 0.012
+}
+}
+last_saved = "2026-12-06 03:51:25"

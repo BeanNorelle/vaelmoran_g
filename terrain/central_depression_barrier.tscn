@@ -1,0 +1,199 @@
+[gd_scene format=3 uid="uid://bhkoer1gcefpg"]
+
+[sub_resource type="ConvexPolygonShape3D" id="Section1"]
+points = PackedVector3Array(-44.6145, -3, -54.7184, -46.7518, -3, -53.4216, -40.1145, -3, -55.1095, -49.1767, -3, -49.6108, -44.6145, 19, -54.7184, -46.7518, 19, -53.4216, -40.1145, 19, -55.1095, -49.1767, 19, -49.6108)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section2"]
+points = PackedVector3Array(-40.2183, -3, -55.2805, -49.2805, -3, -49.7818, -36.6048, -3, -51.1567, -47.2914, -3, -44.6723, -40.2183, 19, -55.2805, -49.2805, 19, -49.7818, -36.6048, 19, -51.1567, -47.2914, 19, -44.6723)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section3"]
+points = PackedVector3Array(-36.7088, -3, -51.3276, -47.3954, -3, -44.8432, -33.8699, -3, -46.674, -44.5075, -3, -40.1094, -36.7088, 19, -51.3276, -47.3954, 19, -44.8432, -33.8699, 19, -46.674, -44.5075, 19, -40.1094)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section4"]
+points = PackedVector3Array(-33.9757, -3, -46.8438, -44.6133, -3, -40.2792, -31.105, -3, -42.3291, -41.5841, -3, -35.5146, -33.9757, 19, -46.8438, -44.6133, 19, -40.2792, -31.105, 19, -42.3291, -41.5841, 19, -35.5146)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section5"]
+points = PackedVector3Array(-31.2154, -3, -42.4959, -41.6945, -3, -35.6814, -28.2467, -3, -38.1819, -38.4322, -3, -30.9358, -31.2154, 19, -42.4959, -41.6945, 19, -35.6814, -28.2467, 19, -38.1819, -38.4322, 19, -30.9358)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section6"]
+points = PackedVector3Array(-28.3641, -3, -38.3438, -38.5496, -3, -31.0977, -25.2459, -3, -34.2607, -34.9973, -3, -26.4401, -28.3641, 19, -38.3438, -38.5496, 19, -31.0977, -25.2459, 19, -34.2607, -34.9973, 19, -26.4401)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section7"]
+points = PackedVector3Array(-25.3719, -3, -34.416, -35.1233, -3, -26.5954, -22.056, -3, -30.5677, -31.2632, -3, -22.1133, -25.3719, 19, -34.416, -35.1233, 19, -26.5954, -22.056, 19, -30.5677, -31.2632, 19, -22.1133)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section8"]
+points = PackedVector3Array(-22.191, -3, -30.7152, -31.3982, -3, -22.2608, -18.6399, -3, -27.0631, -27.2823, -3, -18.0321, -22.191, 19, -30.7152, -31.3982, 19, -22.2608, -18.6399, 19, -27.0631, -27.2823, 19, -18.0321)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section9"]
+points = PackedVector3Array(-18.7833, -3, -27.2024, -27.4257, -3, -18.1714, -14.9724, -3, -23.701, -23.1375, -3, -14.2363, -18.7833, 19, -27.2024, -27.4257, 19, -18.1714, -14.9724, 19, -23.701, -23.1375, 19, -14.2363)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section10"]
+points = PackedVector3Array(-15.1227, -3, -23.8329, -23.2878, -3, -14.3682, -11.0782, -3, -20.4358, -18.9114, -3, -10.6947, -15.1227, 19, -23.8329, -23.2878, 19, -14.3682, -11.0782, 19, -20.4358, -18.9114, 19, -10.6947)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section11"]
+points = PackedVector3Array(-11.2332, -3, -20.5621, -19.0664, -3, -10.821, -7.0035, -3, -17.2183, -14.6701, -3, -7.3456, -11.2332, 19, -20.5621, -19.0664, 19, -10.821, -7.0035, 19, -17.2183, -14.6701, 19, -7.3456)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section12"]
+points = PackedVector3Array(-7.161, -3, -17.3414, -14.8276, -3, -7.4687, -2.817, -3, -13.9861, -10.4693, -3, -4.1022, -7.161, 19, -17.3414, -14.8276, 19, -7.4687, -2.817, 19, -13.9861, -10.4693, 19, -4.1022)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section13"]
+points = PackedVector3Array(-2.9748, -3, -14.1089, -10.6271, -3, -4.225, 1.4183, -3, -10.6616, -6.3695, -3, -0.8841, -2.9748, 19, -14.1089, -10.6271, 19, -4.225, 1.4183, 19, -10.6616, -6.3695, 19, -0.8841)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section14"]
+points = PackedVector3Array(1.2619, -3, -10.7863, -6.5259, -3, -1.0088, 5.7127, -3, -7.2388, -2.4357, -3, 2.3718, 1.2619, 19, -10.7863, -6.5259, 19, -1.0088, 5.7127, 19, -7.2388, -2.4357, 19, 2.3718)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section15"]
+points = PackedVector3Array(5.5613, -3, -7.3694, -2.5871, -3, 2.2412, 9.808, -3, -3.4096, 1.2689, -3, 5.7191, 5.5613, 19, -7.3694, -2.5871, 19, 2.2412, 9.808, 19, -3.4096, 1.2689, 19, 5.7191)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section16"]
+points = PackedVector3Array(9.6644, -3, -3.5487, 1.1253, -3, 5.58, 13.8211, -3, 0.6207, 4.6565, -3, 9.2678, 9.6644, 19, -3.5487, 1.1253, 19, 5.58, 13.8211, 19, 0.6207, 4.6565, 19, 9.2678)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section17"]
+points = PackedVector3Array(13.6836, -3, 0.4755, 4.519, -3, 9.1226, 17.6784, -3, 4.8472, 7.9534, -3, 12.8588, 13.6836, 19, 0.4755, 4.519, 19, 9.1226, 17.6784, 19, 4.8472, 7.9534, 19, 12.8588)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section18"]
+points = PackedVector3Array(17.55, -3, 4.6941, 7.825, -3, 12.7057, 21.089, -3, 9.3894, 10.9776, -3, 16.7385, 17.55, 19, 4.6941, 7.825, 19, 12.7057, 21.089, 19, 9.3894, 10.9776, 19, 16.7385)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section19"]
+points = PackedVector3Array(20.9708, -3, 9.2281, 10.8594, -3, 16.5772, 24.285, -3, 13.9615, 13.8539, -3, 20.8494, 20.9708, 19, 9.2281, 10.8594, 19, 16.5772, 24.285, 19, 13.9615, 13.8539, 19, 20.8494)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section20"]
+points = PackedVector3Array(24.1734, -3, 13.7955, 13.7423, -3, 20.6834, 27.2438, -3, 18.5609, 16.6284, -3, 25.161, 24.1734, 19, 13.7955, 13.7423, 19, 20.6834, 27.2438, 19, 18.5609, 16.6284, 19, 25.161)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section21"]
+points = PackedVector3Array(27.1373, -3, 18.3915, 16.5219, -3, 24.9916, 30.0458, -3, 23.1356, 19.3607, -3, 29.6225, 27.1373, 19, 18.3915, 16.5219, 19, 24.9916, 30.0458, 19, 23.1356, 19.3607, 19, 29.6225)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section22"]
+points = PackedVector3Array(29.9416, -3, 22.9648, 19.2565, -3, 29.4517, 32.7825, -3, 27.6388, 22.1271, -3, 34.1743, 29.9416, 19, 22.9648, 19.2565, 19, 29.4517, 32.7825, 19, 27.6388, 22.1271, 19, 34.1743)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section23"]
+points = PackedVector3Array(32.6766, -3, 27.4692, 22.0212, -3, 34.0047, 35.6214, -3, 31.9604, 25.0173, -3, 38.7657, 32.6766, 19, 27.4692, 22.0212, 19, 34.0047, 35.6214, 19, 31.9604, 25.0173, 19, 38.7657)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section24"]
+points = PackedVector3Array(35.5004, -3, 31.8021, 24.8963, -3, 38.6074, 39.6957, -3, 35.285, 28.1253, -3, 43.3433, 35.5004, 19, 31.8021, 24.8963, 19, 38.6074, 39.6957, 19, 35.285, 28.1253, 19, 43.3433)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section25"]
+points = PackedVector3Array(39.5651, -3, 35.1336, 27.9947, -3, 43.1919, 42.9988, -3, 38.876, 31.4967, -3, 47.8684, 39.5651, 19, 35.1336, 27.9947, 19, 43.1919, 42.9988, 19, 38.876, 31.4967, 19, 47.8684)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section26"]
+points = PackedVector3Array(42.8871, -3, 38.7111, 31.385, -3, 47.7035, 44.5356, -3, 43.995, 35.0867, -3, 52.1784, 42.8871, 19, 38.7111, 31.385, 19, 47.7035, 44.5356, 19, 43.995, 35.0867, 19, 52.1784)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section27"]
+points = PackedVector3Array(44.422, -3, 43.8317, 34.9731, -3, 52.0151, 47.2392, -3, 48.5356, 39.2265, -3, 55.4751, 44.422, 19, 43.8317, 34.9731, 19, 52.0151, 47.2392, 19, 48.5356, 39.2265, 19, 55.4751)
+
+[sub_resource type="ConvexPolygonShape3D" id="Section28"]
+points = PackedVector3Array(47.1082, -3, 48.3844, 39.0955, -3, 55.3239, 45.3561, -3, 52.5476, 43.4663, -3, 54.1843, 47.1082, 19, 48.3844, 39.0955, 19, 55.3239, 45.3561, 19, 52.5476, 43.4663, 19, 54.1843)
+
+[node name="Central Depression Barrier" type="StaticBody3D" unique_id=132138854]
+
+[node name="Rim Section 1" type="CollisionShape3D" parent="." unique_id=776500169]
+shape = SubResource("Section1")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 2" type="CollisionShape3D" parent="." unique_id=204721841]
+shape = SubResource("Section2")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 3" type="CollisionShape3D" parent="." unique_id=1276569707]
+shape = SubResource("Section3")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 4" type="CollisionShape3D" parent="." unique_id=2019467807]
+shape = SubResource("Section4")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 5" type="CollisionShape3D" parent="." unique_id=1012938516]
+shape = SubResource("Section5")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 6" type="CollisionShape3D" parent="." unique_id=1845348547]
+shape = SubResource("Section6")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 7" type="CollisionShape3D" parent="." unique_id=337470271]
+shape = SubResource("Section7")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 8" type="CollisionShape3D" parent="." unique_id=625198336]
+shape = SubResource("Section8")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 9" type="CollisionShape3D" parent="." unique_id=640303522]
+shape = SubResource("Section9")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 10" type="CollisionShape3D" parent="." unique_id=1616342216]
+shape = SubResource("Section10")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 11" type="CollisionShape3D" parent="." unique_id=902033285]
+shape = SubResource("Section11")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 12" type="CollisionShape3D" parent="." unique_id=202695014]
+shape = SubResource("Section12")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 13" type="CollisionShape3D" parent="." unique_id=1425150772]
+shape = SubResource("Section13")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 14" type="CollisionShape3D" parent="." unique_id=1535119816]
+shape = SubResource("Section14")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 15" type="CollisionShape3D" parent="." unique_id=1673361124]
+shape = SubResource("Section15")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 16" type="CollisionShape3D" parent="." unique_id=1691060893]
+shape = SubResource("Section16")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 17" type="CollisionShape3D" parent="." unique_id=1409797742]
+shape = SubResource("Section17")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 18" type="CollisionShape3D" parent="." unique_id=556227096]
+shape = SubResource("Section18")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 19" type="CollisionShape3D" parent="." unique_id=1844659126]
+shape = SubResource("Section19")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 20" type="CollisionShape3D" parent="." unique_id=1648418695]
+shape = SubResource("Section20")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 21" type="CollisionShape3D" parent="." unique_id=809368726]
+shape = SubResource("Section21")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 22" type="CollisionShape3D" parent="." unique_id=601894512]
+shape = SubResource("Section22")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 23" type="CollisionShape3D" parent="." unique_id=1379891358]
+shape = SubResource("Section23")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 24" type="CollisionShape3D" parent="." unique_id=644144860]
+shape = SubResource("Section24")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 25" type="CollisionShape3D" parent="." unique_id=100285610]
+shape = SubResource("Section25")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 26" type="CollisionShape3D" parent="." unique_id=669160899]
+shape = SubResource("Section26")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 27" type="CollisionShape3D" parent="." unique_id=1270074433]
+shape = SubResource("Section27")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
+
+[node name="Rim Section 28" type="CollisionShape3D" parent="." unique_id=1114263851]
+shape = SubResource("Section28")
+debug_color = Color(0, 0.83564574, 0.9966759, 1)
