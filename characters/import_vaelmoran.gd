@@ -5,12 +5,16 @@ extends "res://characters/import_walker.gd"
 # and drift removal as the old walker; the idle's prompt-length name is
 # shortened so code can refer to it.
 
+## What the figure wears until an inventory dresses it (and in the editor).
+const DEFAULT_OUTFIT := ["traveling_tunic_02", "traveling_shoes_01"]
+
 const RENAME := {
 	"a relax idle standing animation_ still occasionally shifting we": &"idle",
 }
 
 func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
+	preload("res://characters/vaelmoran_outfit.gd").wear(scene, DEFAULT_OUTFIT)
 	var player: AnimationPlayer = scene.get_node("AnimationPlayer")
 	var library := player.get_animation_library(&"")
 	for old in RENAME:

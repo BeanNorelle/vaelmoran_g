@@ -53,6 +53,10 @@ const WALK := &"walk"
 const LOOK_AROUND := &"looking side to side"
 var idle_seconds := 0.
 const JOG := &"run"
+# Gait timing, so switching between walk and run keeps the feet in step:
+# strides per clip, and where in a stride (0..1) the left foot leads furthest.
+const GAIT := {WALK: [2, 0.77], JOG: [2, 0.31]}
+const GAIT_BLEND := .3
 var rng := RandomNumberGenerator.new()
 var exhausted := false
 
@@ -226,9 +230,15 @@ func update_locomotion(speed:float, running:bool) -> void:
 			clip = LOOK_AROUND
 			if idle_seconds >= 8.+animations.get_animation(LOOK_AROUND).length:
 				idle_seconds = 0.
-	if animations.current_animation!=clip:
-		var blend := .06 if clip == IDLE and animations.current_animation == JOG else .18
-		animations.play(clip,blend)
+	var from := animations.current_animation
+	if from!=clip:
+		var blend := GAIT_BLEND if GAIT.has(from) else .18
+		if GAIT.has(from) and GAIT.has(clip):
+			var stride:float = fposmod(animations.current_animation_position/animations.current_animation_length*GAIT[from][0]-GAIT[from][1],1.)
+			animations.play(clip,blend)
+			animations.seek(fposmod(stride+GAIT[clip][1],1.)/GAIT[clip][0]*animations.current_animation_length)
+		else:
+			animations.play(clip,blend)
 	animations.speed_scale=playback
 
 func movement_factor(depth:float) -> float:

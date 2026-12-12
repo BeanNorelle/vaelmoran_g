@@ -13,12 +13,20 @@ class_name VaelmoraOutfit
 
 
 static func apply(figure: Node, inventory: VaelmoraInventory) -> void:
-	var wanted := {}
+	var models: Array = []
 	for stack in inventory.gear.values():
 		if stack != null:
 			var model: String = VaelmoraItems.def(stack.id).get("model", "")
 			if model != "":
-				wanted[model] = true
+				models.append(model)
+	wear(figure, models)
+
+
+# Shows exactly the named garment meshes and the body pieces they leave bare.
+static func wear(figure: Node, models: Array) -> void:
+	var wanted := {}
+	for model in models:
+		wanted[model] = true
 	var hidden := {}
 	var pieces: Array[MeshInstance3D] = []
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
