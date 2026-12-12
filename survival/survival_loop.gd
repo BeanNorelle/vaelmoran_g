@@ -75,9 +75,9 @@ static var _first_words_played := false
 @export var chitin_source: NodePath
 @export var chitin_per_harvest := 2
 @export var chitin_regrow_seconds := 240.0
-## Deposits (by index in the list above) that a guano swarm guards. Abandoned
-## roosts (depleted guano) have none.
-@export var swarm_deposits: PackedInt32Array = [0, 1]
+## Deposits (by index in the list above) that a guano swarm guards.
+## Abandoned roosts (depleted guano) usually have none.
+@export var swarm_deposits: PackedInt32Array = [0, 1, 2]
 
 const STAGES := 4
 const CROP_NAME := {"cremini": "Cremini", "fungal_thread": "fibre fungi", "violet_cap": "Violet Caps"}
