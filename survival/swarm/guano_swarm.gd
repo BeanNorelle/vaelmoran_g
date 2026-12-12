@@ -47,6 +47,10 @@ const P := preload("res://ui/inventory/inventory_palette.gd")
 const PARTICLES := preload("res://survival/swarm/swarm_particles.gdshader")
 const INSECT := preload("res://survival/swarm/swarm_insect.gdshader")
 const INSECT_SILHOUETTE := preload("res://survival/swarm/swarm_insect_silhouette.gdshader")
+const BUZZ := preload("res://audio/sfx/swarm_buzz.mp3")
+## Low-pass cutoff (Hz) on the swarm's own bus, by state. A settled swarm hums
+## muffled inside its pile; an attacking one is right at your ear.
+const BUZZ_CUTOFF := [900.0, 1800.0, 4500.0, 9500.0, 8000.0, 3000.0, 6000.0]
 
 @export_group("Behaviour (proposed values)")
 @export var detection_radius := 4.0
@@ -107,7 +111,10 @@ var _speed := 0.8
 var _glow := 0.6
 var _ratio := 0.7
 
-static var _buzz_stream: AudioStreamWAV
+var _lowpass: AudioEffectLowPassFilter
+var _bus_name := ""
+var _pitch_base := 1.0
+var _cutoff := 900.0
 
 
 func setup(pile: Node3D, player: Node3D) -> void:
@@ -136,14 +143,21 @@ func _ready() -> void:
 	_build_shadow()
 
 	_buzz = AudioStreamPlayer3D.new()
-	_buzz.stream = _make_buzz()
+	_buzz.stream = BUZZ
 	_buzz.unit_size = 6.0
 	_buzz.max_distance = 28.0
 	_buzz.volume_db = -40.0
-	if AudioServer.get_bus_index(&"Cave") >= 0:
-		_buzz.bus = &"Cave"
+	# Cavern air: distance takes the top off the buzz before it fades.
+	_buzz.attenuation_filter_cutoff_hz = 2600.0
+	_buzz.attenuation_filter_db = -18.0
+	_buzz.bus = _make_bus()
 	add_child(_buzz)
-	_buzz.play()
+	# Each swarm sits at its own pitch and point in the recording, so two
+	# colonies never phase against each other.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = get_instance_id()
+	_pitch_base = rng.randf_range(0.93, 1.06)
+	_buzz.play(rng.randf_range(4.0, BUZZ.get_length() - 2.0))
 
 	survival.guano_taken.connect(_on_guano_taken)
 	var field := walker.get("field") as Node
@@ -449,11 +463,11 @@ func _update_shadow(k: float) -> void:
 func _update_look(delta: float) -> void:
 	# airborne, spread, erratic, speed, glow, visible fraction, buzz dB, pitch
 	var look: Array = [
-		[0.06, 1.2, 0.2, 0.7, 0.9, 0.75, -34.0, 0.9],    # dormant
+		[0.06, 1.2, 0.2, 0.7, 0.9, 0.75, -28.0, 0.9],    # dormant (muffled by the low-pass)
 		[0.42, 1.9, 0.9, 1.1, 0.8, 0.85, -22.0, 1.0],    # alert
 		[0.85, 2.3, 1.5, 1.6, 1.1, 1.0, -13.0, 1.12],    # agitated
-		[1.0, 0.95, 1.2, 2.4, 1.35, 1.0, -8.0, 1.22],    # attack
-		[1.0, 1.4, 1.0, 2.0, 1.2, 1.0, -10.0, 1.18],     # pursuit
+		[1.0, 0.95, 1.2, 2.4, 1.35, 1.0, -10.0, 1.22],   # attack
+		[1.0, 1.4, 1.0, 2.0, 1.2, 1.0, -12.0, 1.18],     # pursuit
 		[0.9, 1.7, 0.6, 1.2, 0.8, 1.0, -18.0, 1.0],      # return
 		[0.95, 1.1, 1.3, 1.8, 1.0, 1.0, -14.0, 1.1],     # distracted
 	][state]
@@ -488,35 +502,41 @@ func _update_look(delta: float) -> void:
 	_buzz.position = _center
 	_update_shadow(k)
 	_buzz.volume_db = lerpf(_buzz.volume_db, look[6], k)
-	_buzz.pitch_scale = lerpf(_buzz.pitch_scale, look[7], k)
+	# The recording is a real swarm, so pitch moves less than the old synth did.
+	_buzz.pitch_scale = lerpf(_buzz.pitch_scale, _pitch_base * lerpf(1.0, look[7], 0.55), k)
+	var cutoff: float = BUZZ_CUTOFF[state]
+	if state == State.ALERT or state == State.AGITATED:
+		cutoff = lerpf(cutoff, 6500.0, agitation / 100.0)
+	_cutoff = exp(lerpf(log(_cutoff), log(cutoff), k))
+	if _lowpass != null:
+		_lowpass.cutoff_hz = _cutoff
 
 
 # A seamless two-second loop of detuned wingbeats with a slow flutter. Every
 # frequency is a multiple of 0.5 Hz, so the loop point lands on a whole cycle.
-static func _make_buzz() -> AudioStreamWAV:
-	if _buzz_stream != null:
-		return _buzz_stream
-	var rate := 22050
-	var n := rate * 2
-	var voices := [[176.0, 3.0], [198.5, 4.5], [221.0, 2.5], [243.5, 5.5], [264.0, 3.5]]
-	var phases := [0.0, 0.0, 0.0, 0.0, 0.0]
-	var bytes := PackedByteArray()
-	bytes.resize(n * 2)
-	var low := 0.0
-	for i in n:
-		var t := float(i) / rate
-		var s := 0.0
-		for v in voices.size():
-			phases[v] = fmod(phases[v] + voices[v][0] / rate, 1.0)
-			var saw: float = phases[v] * 2.0 - 1.0
-			s += saw * (0.55 + 0.45 * sin(TAU * voices[v][1] * t + v))
-		low = lerpf(low, s / voices.size(), 0.18)
-		bytes.encode_s16(i * 2, roundi(clampf(low, -1.0, 1.0) * 20000.0))
-	var clip := AudioStreamWAV.new()
-	clip.format = AudioStreamWAV.FORMAT_16_BITS
-	clip.mix_rate = rate
-	clip.data = bytes
-	clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	clip.loop_end = n
-	_buzz_stream = clip
-	return clip
+
+
+# ------------------------------------------------------------------ audio
+
+## A bus of this swarm's own, feeding the shared Cave bus (reverb and echo).
+## High-pass clears field-recording rumble; the low-pass follows its temper.
+func _make_bus() -> StringName:
+	_bus_name = "Swarm %d" % get_instance_id()
+	var index := AudioServer.bus_count
+	AudioServer.add_bus(index)
+	AudioServer.set_bus_name(index, _bus_name)
+	AudioServer.set_bus_send(index, &"Cave" if AudioServer.get_bus_index(&"Cave") >= 0 else &"Master")
+	var highpass := AudioEffectHighPassFilter.new()
+	highpass.cutoff_hz = 140.0
+	AudioServer.add_bus_effect(index, highpass)
+	_lowpass = AudioEffectLowPassFilter.new()
+	_lowpass.cutoff_hz = _cutoff
+	_lowpass.resonance = 0.6
+	AudioServer.add_bus_effect(index, _lowpass)
+	return StringName(_bus_name)
+
+
+func _exit_tree() -> void:
+	var index := AudioServer.get_bus_index(_bus_name)
+	if _bus_name != "" and index > 0:
+		AudioServer.remove_bus(index)
