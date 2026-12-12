@@ -5,6 +5,9 @@ class_name VaelmoraItems
 # a line here without touching the screen. Fields:
 #   name, category, icon      - shown in the detail panel; icon is a glyph key
 #   slot                      - gear slot it equips to ("" = cannot be worn)
+#   covers                    - further gear slots a worn item takes up, e.g. a
+#                               long tunic worn on the body also fills the legs.
+#                               Whatever sits there goes back to the pack.
 #   stack, weight             - max per slot, kilograms per unit
 #   supply_low                - if set, amber "low supply" when the total carried
 #                               falls to this many or fewer
@@ -48,6 +51,16 @@ const DEFS := {
 		"name": "Mycelium Leggings", "category": "gear", "icon": "legs", "slot": "legs",
 		"stack": 1, "weight": 0.9, "stats": {"Warmth": 2, "Protection": 1},
 		"desc": "Dense, springy and quiet. Spore drifts slough off instead of soaking in.",
+	},
+	"commoner_tunic": {
+		"name": "Commoner Tunic", "category": "gear", "icon": "tunic", "slot": "torso",
+		"covers": ["legs"], "stack": 1, "weight": 0.8, "stats": {"Warmth": 2},
+		"desc": "Plain fibre cloth, belted at the waist and long enough to need nothing under it. Takes the place of both a body piece and leggings.",
+	},
+	"hooded_cloak": {
+		"name": "Hooded Cloak", "category": "gear", "icon": "cloak", "slot": "outer",
+		"covers": ["head"], "stack": 1, "weight": 1.1, "stats": {"Warmth": 3, "Filtration": 1},
+		"desc": "Heavy mycelium felt worn over everything else. The deep hood stands in for a hat or hood.",
 	},
 	"felted_slippers": {
 		"name": "Felted Slippers", "category": "gear", "icon": "boot", "slot": "feet",
@@ -169,15 +182,15 @@ const DEFS := {
 }
 
 # Gear slots and what fits each. "belt" items can sit in either belt slot.
-const GEAR_SLOTS := ["head", "mask", "torso", "hands", "lantern", "legs", "feet", "satchel", "tool", "belt_a", "belt_b"]
+const GEAR_SLOTS := ["head", "mask", "torso", "hands", "outer", "legs", "feet", "satchel", "lantern", "tool", "belt_a", "belt_b"]
 const SLOT_LABEL := {
-	"head": "Head", "mask": "Filter", "torso": "Body", "hands": "Hands",
+	"head": "Head", "mask": "Filter", "torso": "Body", "hands": "Hands", "outer": "Outer",
 	"lantern": "Lantern", "legs": "Legs", "feet": "Feet", "satchel": "Bag",
 	"tool": "Tool", "belt_a": "Belt", "belt_b": "Belt",
 }
 # Glyph drawn faintly in an empty gear slot so its purpose reads without text.
 const SLOT_GLYPH := {
-	"head": "hood", "mask": "mask", "torso": "wrap", "hands": "glove",
+	"head": "hood", "mask": "mask", "torso": "wrap", "hands": "glove", "outer": "cloak",
 	"lantern": "lantern", "legs": "legs", "feet": "boot", "satchel": "satchel",
 	"tool": "knife", "belt_a": "flask", "belt_b": "flask",
 }
@@ -187,10 +200,21 @@ static func def(id: String) -> Dictionary:
 	return DEFS.get(id, {})
 
 
+# Every gear slot a worn item takes up: its own slot first, then what it covers.
+# Belt items are left out; they sit in whichever belt slot is free.
+static func occupies(id: String) -> Array:
+	var want: String = def(id).get("slot", "")
+	if want == "" or want == "belt":
+		return []
+	return [want] + def(id).get("covers", [])
+
+
+# An item fits any slot it occupies, so a tunic can be dropped on the legs too;
+# it is always stored under its own slot.
 static func fits(id: String, gear_slot: String) -> bool:
 	var want: String = def(id).get("slot", "")
 	if want == "":
 		return false
 	if gear_slot.begins_with("belt"):
 		return want == "belt"
-	return want == gear_slot
+	return gear_slot in occupies(id)

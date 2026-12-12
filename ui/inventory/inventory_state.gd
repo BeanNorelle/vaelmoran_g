@@ -5,6 +5,9 @@ class_name VaelmoraInventory
 #   {"id": String, "count": int, "wear": float 0..1 (gear condition),
 #    "taint": float 0..1 (contamination)}
 # A place in the inventory is a "ref": {"area": "pack"|"gear", "key": int|String}.
+# A worn item that takes up several slots (see VaelmoraItems.occupies) is stored
+# once, under its own slot; the slots it covers stay null and resolve() maps
+# them to it.
 
 signal changed
 
@@ -34,7 +37,7 @@ func fill_starting_kit() -> void:
 	gear["tool"] = make("carapace_knife", 1, 0.67)
 	gear["belt_a"] = make("lumen_oil", 1)
 	gear["belt_b"] = make("dried_caps", 4)
-	var loose := [make("fungal_thread", 6), make("chitin_shard", 1), make("violet_cap", 1)]
+	var loose := [make("fungal_thread", 6), make("chitin_shard", 1), make("violet_cap", 1), make("commoner_tunic", 1, 0.9)]
 	for i in loose.size():
 		pack[i] = loose[i]
 	changed.emit()
@@ -83,6 +86,26 @@ func remove(id: String, count: int) -> int:
 	return removed
 
 
+# The gear slot whose item takes up `slot`: the slot itself when something sits
+# there, the owning slot when a multi-slot item covers it, "" when it is free.
+func worn_in(slot: String) -> String:
+	if gear.get(slot) != null:
+		return slot
+	for key in gear:
+		if gear[key] != null and slot in VaelmoraItems.occupies(gear[key].id):
+			return key
+	return ""
+
+
+# A covered gear slot stands for the item covering it; every other ref is itself.
+func resolve(ref: Dictionary) -> Dictionary:
+	if ref.area == "gear" and gear[ref.key] == null:
+		var owner := worn_in(ref.key)
+		if owner != "":
+			return {"area": "gear", "key": owner}
+	return ref
+
+
 func get_at(ref: Dictionary) -> Variant:
 	return pack[ref.key] if ref.area == "pack" else gear[ref.key]
 
@@ -118,10 +141,44 @@ func move(from: Dictionary, to: Dictionary) -> bool:
 				_set_at(from, null)
 			changed.emit()
 			return true
+	if from.area == "pack" and to.area == "gear":
+		return _wear(from, to.key)
+	if from.area == "gear" and to.area == "pack" and b != null:
+		return accepts(from, b) and _wear(to, from.key)
+	if from.area == "gear" and to.area == "gear" and not (str(from.key).begins_with("belt") and str(to.key).begins_with("belt")):
+		return false
 	if not accepts(to, a) or not accepts(from, b):
 		return false
 	_set_at(to, a)
 	_set_at(from, b)
+	changed.emit()
+	return true
+
+
+# Puts the pack item at `from` on, in gear slot `slot` or, for clothing, in its
+# own slot. Everything it overlaps comes off: the first item into the pack slot
+# it left, the rest into empty pack slots. Refused if they would not all fit.
+func _wear(from: Dictionary, slot: String) -> bool:
+	var a: Variant = get_at(from)
+	if a == null or not VaelmoraItems.fits(a.id, slot):
+		return false
+	var home: String = slot if slot.begins_with("belt") else VaelmoraItems.def(a.id).slot
+	var off: Array = []
+	if gear[home] != null:
+		off.append(home)
+	for slot_taken in VaelmoraItems.occupies(a.id):
+		var owner := worn_in(slot_taken)
+		if owner != "" and owner not in off:
+			off.append(owner)
+	if off.size() - 1 > pack.count(null):
+		return false
+	var removed: Array = off.map(func(k): return gear[k])
+	for k in off:
+		gear[k] = null
+	pack[from.key] = null
+	gear[home] = a
+	for i in removed.size():
+		pack[from.key if i == 0 else first_empty_pack()] = removed[i]
 	changed.emit()
 	return true
 
@@ -138,12 +195,15 @@ func equip(from: Dictionary) -> bool:
 	if want == "":
 		return false
 	var target := want
+	if from.area == "gear":
+		return false
 	if want == "belt":
 		target = "belt_a" if gear["belt_a"] == null or gear["belt_b"] != null else "belt_b"
 	return move(from, {"area": "gear", "key": target})
 
 
 func unequip(slot: String) -> bool:
+	slot = resolve({"area": "gear", "key": slot}).key
 	var index := first_empty_pack()
 	if gear[slot] == null or index < 0:
 		return false

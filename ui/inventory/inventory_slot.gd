@@ -32,8 +32,13 @@ func _set_hover(on: bool) -> void:
 	queue_redraw()
 
 
+# A gear slot covered by a multi-slot item shows, and acts on, that item.
 func stack() -> Variant:
-	return inventory.get_at(ref)
+	return inventory.get_at(inventory.resolve(ref))
+
+
+func covered() -> bool:
+	return inventory.resolve(ref) != ref
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -60,7 +65,7 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	icon.position = -size * 0.5
 	ghost.add_child(icon)
 	set_drag_preview(ghost)
-	return {"vaelmora_item": true, "ref": ref}
+	return {"vaelmora_item": true, "ref": inventory.resolve(ref)}
 
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
@@ -95,6 +100,12 @@ func _draw() -> void:
 		return
 
 	var d := VaelmoraItems.def(s.id)
+	if covered():
+		# Taken up by an item worn in another slot: its glyph, faint, with a
+		# short link tick on the top edge.
+		VaelmoraItemGlyphs.draw(self, d.icon, glyph_box, Color(P.MYCELIUM_WHITE, 0.3), 1.2)
+		draw_line(Vector2(size.x * 0.5 - 5, 3), Vector2(size.x * 0.5 + 5, 3), Color(border, 0.8), 1.0)
+		return
 	var tint := P.MYCELIUM_WHITE
 	if s.taint > 0.0:
 		tint = P.MYCELIUM_WHITE.lerp(P.MUTED_CRIMSON, 0.55)

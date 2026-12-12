@@ -30,6 +30,12 @@ static func draw(ci: CanvasItem, kind: String, rect: Rect2, color: Color, width 
 			line.call([V.call(.3, .2), V.call(.18, .34), V.call(.24, .82), V.call(.76, .82), V.call(.82, .34), V.call(.7, .2), V.call(.5, .28), V.call(.3, .2)])
 			line.call([V.call(.32, .44), V.call(.5, .5), V.call(.68, .44)])
 			line.call([V.call(.3, .6), V.call(.5, .66), V.call(.7, .6)])
+		"tunic":
+			line.call([V.call(.34, .14), V.call(.2, .28), V.call(.26, .4), V.call(.32, .36), V.call(.3, .88), V.call(.7, .88), V.call(.68, .36), V.call(.74, .4), V.call(.8, .28), V.call(.66, .14), V.call(.5, .22), V.call(.34, .14)])
+			line.call([V.call(.31, .52), V.call(.69, .52)])
+		"cloak":
+			line.call([V.call(.5, .12), V.call(.36, .2), V.call(.32, .34), V.call(.18, .88), V.call(.82, .88), V.call(.68, .34), V.call(.64, .2), V.call(.5, .12)])
+			line.call([V.call(.4, .36), V.call(.5, .28), V.call(.6, .36), V.call(.56, .88)])
 		"glove":
 			line.call([V.call(.32, .84), V.call(.3, .44), V.call(.34, .2), V.call(.42, .2), V.call(.44, .4), V.call(.46, .16), V.call(.54, .16), V.call(.56, .4), V.call(.6, .2), V.call(.68, .22), V.call(.66, .5), V.call(.76, .4), V.call(.8, .46), V.call(.66, .66), V.call(.64, .84)])
 			line.call([V.call(.32, .72), V.call(.64, .72)])

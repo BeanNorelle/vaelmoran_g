@@ -17,6 +17,8 @@ const LIST := [
 		"why": "Carry 27 kg for the deep nesting chambers."},
 	{"id": "swarm_veil", "needs": {"fungal_thread": 12, "chitin_shard": 3},
 		"why": "Swarm stings do 40% less damage. Replaces the hood."},
+	{"id": "hooded_cloak", "needs": {"fungal_thread": 16, "chitin_shard": 1},
+		"why": "Warmth over any clothing. Its hood takes the head slot."},
 	{"id": "climbing_gloves", "needs": {"fungal_thread": 10, "rock_flea_chitin": 3},
 		"why": "Climb to routes that are out of reach today."},
 ]

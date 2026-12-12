@@ -215,12 +215,12 @@ func _build_kit() -> Control:
 	var left := _slot_column(["head", "mask", "torso", "hands"])
 	figure_row.add_child(left)
 	figure_row.add_child(_build_preview())
-	figure_row.add_child(_slot_column(["lantern", "legs", "feet", "satchel"]))
+	figure_row.add_child(_slot_column(["outer", "legs", "feet", "satchel"]))
 
 	var belt := HBoxContainer.new()
 	belt.alignment = BoxContainer.ALIGNMENT_CENTER
 	belt.add_theme_constant_override("separation", 8)
-	for key in ["tool", "belt_a", "belt_b"]:
+	for key in ["lantern", "tool", "belt_a", "belt_b"]:
 		belt.add_child(_labelled_slot({"area": "gear", "key": key}))
 	box.add_child(belt)
 
@@ -656,7 +656,10 @@ func _refresh_details() -> void:
 		return
 
 	var d := VaelmoraItems.def(s.id)
-	var where := "Pack" if _current.ref.area == "pack" else "Worn · %s" % VaelmoraItems.SLOT_LABEL[_current.ref.key]
+	var where := "Pack"
+	if _current.ref.area == "gear":
+		var taken: Array = VaelmoraItems.occupies(s.id).map(func(k): return VaelmoraItems.SLOT_LABEL[k])
+		where = "Worn · %s" % (" + ".join(PackedStringArray(taken)) if not taken.is_empty() else VaelmoraItems.SLOT_LABEL[_current.ref.key])
 	if _current.ref.key is String and str(_current.ref.key).begins_with("belt"):
 		where = "On belt"
 	_detail_glyph.kind = d.icon
@@ -695,7 +698,7 @@ func _refresh_details() -> void:
 
 
 func _add_actions(s: Dictionary, d: Dictionary) -> void:
-	var ref := _current.ref
+	var ref := inventory.resolve(_current.ref)
 	var in_gear: bool = ref.area == "gear"
 	var pack_full := inventory.first_empty_pack() < 0
 	if d.has("use"):
@@ -737,12 +740,13 @@ func _primary_action(slot: VaelmoraInventorySlot) -> void:
 	if s == null:
 		return
 	var d := VaelmoraItems.def(s.id)
+	var ref := inventory.resolve(slot.ref)
 	if d.has("use"):
-		_use(slot.ref)
-	elif slot.ref.area == "gear":
-		_unequip(slot.ref.key)
+		_use(ref)
+	elif ref.area == "gear":
+		_unequip(ref.key)
 	elif d.get("slot", "") != "":
-		_equip(slot.ref)
+		_equip(ref)
 
 
 func _use(ref: Dictionary) -> void:
@@ -836,6 +840,7 @@ func _equip(ref: Dictionary) -> void:
 
 
 func _unequip(slot: String) -> void:
+	slot = inventory.resolve({"area": "gear", "key": slot}).key
 	var s: Variant = inventory.gear[slot]
 	if s != null and inventory.unequip(slot):
 		_say("%s stowed in pack." % VaelmoraItems.def(s.id).name, P.TEXT_MUTED)
