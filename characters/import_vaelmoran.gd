@@ -32,6 +32,11 @@ const UPPER := ["mixamorig_Neck", "mixamorig_Head"]
 ## Average forward lean of the run, hips to head, in degrees. The take leans
 ## about 34 degrees; the walk about 1.
 const RUN_LEAN := 10.0
+## How much of the run's arm swing is kept (1 = as taken).
+const RUN_ARM_SWING := 0.5
+const ARMS := ["mixamorig_LeftArm", "mixamorig_LeftForeArm", "mixamorig_RightArm", "mixamorig_RightForeArm"]
+## Extra downward head tilt in the run, in degrees, on top of the spine fix.
+const RUN_HEAD_DOWN := 15.0
 
 
 # The run take sits its hips well ahead of where the idle and walk keep them and
@@ -63,6 +68,46 @@ func settle_run(run: Animation, idle: Animation, skeleton: Skeleton3D) -> void:
 			gain = clampf((measured - lean) / (next - tilt), 0.2, 1.5)
 		tilt = next
 		lean = measured
+	_calm_arms(run)
+	_lower_head(run)
+
+
+# Pulls each arm bone toward its average pose, so the swing shrinks around the
+# same centre instead of flailing.
+func _calm_arms(run: Animation) -> void:
+	for bone in ARMS:
+		var t := _track(run, bone, Animation.TYPE_ROTATION_3D)
+		if t < 0:
+			continue
+		var count := run.track_get_key_count(t)
+		var first: Quaternion = run.track_get_key_value(t, 0)
+		var sum := Vector4.ZERO
+		for k in count:
+			var q: Quaternion = run.track_get_key_value(t, k)
+			if q.dot(first) < 0.0:
+				q = -q
+			sum += Vector4(q.x, q.y, q.z, q.w)
+		sum = sum.normalized()
+		var mean := Quaternion(sum.x, sum.y, sum.z, sum.w)
+		for k in count:
+			var q: Quaternion = run.track_get_key_value(t, k)
+			run.track_set_key_value(t, k, mean.slerp(q, RUN_ARM_SWING).normalized())
+
+
+# Pitches the head forward about the skeleton's X axis, after everything above it.
+func _lower_head(run: Animation) -> void:
+	var head := _track(run, "mixamorig_Head", Animation.TYPE_ROTATION_3D)
+	if head < 0:
+		return
+	var step := Quaternion(Vector3.RIGHT, deg_to_rad(RUN_HEAD_DOWN))
+	var source := run.duplicate(true) as Animation
+	for k in run.track_get_key_count(head):
+		var t := run.track_get_key_time(head, k)
+		var parent := Quaternion.IDENTITY
+		for bone in [HIPS] + SPINE + ["mixamorig_Neck"]:
+			parent = parent * source.rotation_track_interpolate(_track(source, bone, Animation.TYPE_ROTATION_3D), t)
+		var local := source.rotation_track_interpolate(head, t)
+		run.track_set_key_value(head, k, (parent.inverse() * step * parent * local).normalized())
 
 
 # Hips-to-head direction, pitched toward +Z, averaged over the clip.
