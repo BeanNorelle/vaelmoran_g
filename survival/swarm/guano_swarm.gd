@@ -33,6 +33,9 @@ const EXPOSURE_BANDS := [[2.0, 2.0], [5.0, 5.0], [8.0, 10.0], [INF, 15.0]]
 ## Exposure seconds lost per second out of contact.
 const EXPOSURE_RECOVERY := 1.5
 const AGITATED_AT := 50.0
+## Scales everything that stirs a swarm (gathering and footsteps). Settling
+## is unaffected.
+const AGITATION_RATE := 1.35
 ## Agitation per second while moving within hearing of the pile.
 const WALK_AGITATION := 1.5
 const RUN_AGITATION := 6.0
@@ -222,7 +225,7 @@ func _on_guano_taken(pile: Node3D, amount: float) -> void:
 	if pile != deposit:
 		return
 	var before := agitation
-	agitation = minf(100.0, agitation + amount * aggression)
+	agitation = minf(100.0, agitation + amount * aggression * AGITATION_RATE)
 	_since_stir = 0.0
 	if state in [State.DORMANT, State.ALERT, State.RETURN] and agitation >= AGITATED_AT:
 		_enter(State.AGITATED)
@@ -300,7 +303,7 @@ func _process(delta: float) -> void:
 
 	# Agitation: footsteps near the pile stir it, quiet lets it settle.
 	if state in [State.ALERT, State.AGITATED] and in_range and moving:
-		agitation += (RUN_AGITATION if running else WALK_AGITATION) * (1.0 + survival.noise()) * aggression * delta
+		agitation += (RUN_AGITATION if running else WALK_AGITATION) * (1.0 + survival.noise()) * aggression * AGITATION_RATE * delta
 	elif _since_stir > 3.0 and state != State.ATTACK and state != State.PURSUIT:
 		agitation -= SETTLE_PER_SECOND * delta
 	agitation = clampf(agitation, 0.0, 100.0)
