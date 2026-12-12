@@ -16,6 +16,8 @@ var _prompt_action: Label
 var _prompt_info: Label
 var _toasts: VBoxContainer
 var _flash: ColorRect
+var _subtitle: Label
+var _subtitle_tween: Tween
 
 
 func _ready() -> void:
@@ -80,6 +82,26 @@ func _ready() -> void:
 	_prompt_box.visible = false
 	root.add_child(_prompt_box)
 
+	# Spoken lines, low and centred above the interaction prompt. A gentle
+	# slant sets her voice apart from the system's toasts at the top.
+	_subtitle = _label(17, Color(P.MYCELIUM_WHITE, 0.95))
+	var voice_font := FontVariation.new()
+	voice_font.base_font = ThemeDB.fallback_font
+	voice_font.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.18, 1.0), Vector2.ZERO)
+	_subtitle.add_theme_font_override("font", voice_font)
+	_subtitle.add_theme_constant_override("outline_size", 6)
+	_subtitle.add_theme_color_override("font_outline_color", Color(P.ABYSSAL_BLACK, 0.9))
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_subtitle.anchor_left = 0.5
+	_subtitle.anchor_right = 0.5
+	_subtitle.anchor_top = 1.0
+	_subtitle.anchor_bottom = 1.0
+	_subtitle.offset_bottom = -150
+	_subtitle.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_subtitle.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_subtitle.modulate.a = 0.0
+	root.add_child(_subtitle)
+
 	_toasts = VBoxContainer.new()
 	_toasts.anchor_left = 0.5
 	_toasts.anchor_right = 0.5
@@ -94,6 +116,20 @@ func _ready() -> void:
 ## swarm is stirred.
 func set_swarm(fraction: float, text: String, show: bool) -> void:
 	_set_row("swarm", fraction, text, P.MUTED_CRIMSON if fraction >= 0.75 else P.AMBER, show)
+
+
+## Shows a spoken line as a subtitle; "" fades it out.
+func set_subtitle(text: String) -> void:
+	if _subtitle_tween != null:
+		_subtitle_tween.kill()
+	_subtitle_tween = create_tween()
+	if text == "":
+		_subtitle_tween.tween_property(_subtitle, "modulate:a", 0.0, 0.5)
+		return
+	if _subtitle.modulate.a > 0.05 and _subtitle.text != text:
+		_subtitle_tween.tween_property(_subtitle, "modulate:a", 0.0, 0.2)
+	_subtitle_tween.tween_callback(func() -> void: _subtitle.text = text)
+	_subtitle_tween.tween_property(_subtitle, "modulate:a", 1.0, 0.3)
 
 
 func set_prompt(action: String, info: String) -> void:

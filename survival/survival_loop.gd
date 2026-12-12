@@ -17,6 +17,13 @@ const P := preload("res://ui/inventory/inventory_palette.gd")
 const HUD := preload("res://survival/survival_hud.gd")
 ## The walker's first words, spoken once when the game starts.
 const FIRST_WORDS := preload("res://audio/voice/first_words_vaelmoran_f.mp3")
+## Subtitles for it: [seconds into the line, text]; "" clears. Timed to the
+## two phrases in the recording (0.3-4.0 s and 5.3-7.9 s).
+const FIRST_WORDS_CUES := [
+	[0.25, "There's a whole world beyond these walls, waiting to be discovered."],
+	[5.2, "I wonder how far my little adventure will take me today."],
+	[8.6, ""],
+]
 ## Seconds after the level loads before she speaks.
 const FIRST_WORDS_DELAY := 1.0
 ## How far the cave drone and music dip while she speaks.
@@ -87,7 +94,7 @@ func _ready() -> void:
 	if not _first_words_played:
 		_first_words_played = true
 		await get_tree().create_timer(FIRST_WORDS_DELAY).timeout
-		await _speak(FIRST_WORDS)
+		await _speak(FIRST_WORDS, FIRST_WORDS_CUES)
 		await get_tree().create_timer(0.6).timeout
 	else:
 		await get_tree().create_timer(1.2).timeout
@@ -110,8 +117,8 @@ const VOICE_BUS := &"Voice"
 
 
 ## Plays a line in the walker's voice through the cave voice bus, ducking the
-## ambience under it. Returns when the line ends.
-func _speak(line: AudioStream) -> void:
+## ambience under it and showing `cues` as subtitles. Returns when the line ends.
+func _speak(line: AudioStream, cues: Array = []) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = line
 	player.bus = _voice_bus()
@@ -121,11 +128,21 @@ func _speak(line: AudioStream) -> void:
 	var ambience := _ambience_players()
 	_duck(ambience, VOICE_DUCK_DB, 0.6)
 	player.play()
+	_run_subtitles(cues)
 	await player.finished
 	_duck(ambience, -VOICE_DUCK_DB, 2.5)
 	# Let the reverb tail ring out before freeing the player.
 	await get_tree().create_timer(2.0).timeout
 	player.queue_free()
+
+
+func _run_subtitles(cues: Array) -> void:
+	var at := 0.0
+	for cue in cues:
+		await get_tree().create_timer(float(cue[0]) - at).timeout
+		at = float(cue[0])
+		if hud != null:
+			hud.set_subtitle(str(cue[1]))
 
 
 ## The voice's own bus: a tighter, clearer cave than the Cave bus, whose long
