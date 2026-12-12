@@ -24,6 +24,18 @@ const FIRST_WORDS_CUES := [
 	[5.2, "I wonder how far my little adventure will take me today."],
 	[8.6, ""],
 ]
+## Her reaction the first time she comes within sight of a guarded guano pile.
+const SWARM_SIGHTED := preload("res://audio/voice/of_course_something_is_already_living_in_it.mp3")
+const SWARM_SIGHTED_CUES := [
+	[0.15, "Of course… something is already living in it."],
+	[4.9, ""],
+]
+## Flat distance to a swarm's pile at which she notices it (about where the
+## fog lets you see the swarm).
+const SWARM_SIGHT_DISTANCE := 8.0
+## The recording is ~6 dB quieter than her first words; this levels them.
+const SWARM_SIGHTED_GAIN_DB := 5.0
+static var _swarm_line_played := false
 ## Seconds after the level loads before she speaks.
 const FIRST_WORDS_DELAY := 1.0
 ## How far the cave drone and music dip while she speaks.
@@ -76,6 +88,8 @@ var _gather_progress := 0.0
 var _gather_block := 0.0
 var _hearth_reserve_ml := 0.0
 var swarms: Array[VaelmoraGuanoSwarm] = []
+## True while a voice line plays, so lines never talk over each other.
+var _speaking := false
 
 
 func _ready() -> void:
@@ -118,9 +132,11 @@ const VOICE_BUS := &"Voice"
 
 ## Plays a line in the walker's voice through the cave voice bus, ducking the
 ## ambience under it and showing `cues` as subtitles. Returns when the line ends.
-func _speak(line: AudioStream, cues: Array = []) -> void:
+func _speak(line: AudioStream, cues: Array = [], gain_db := 0.0) -> void:
+	_speaking = true
 	var player := AudioStreamPlayer.new()
 	player.stream = line
+	player.volume_db = gain_db
 	player.bus = _voice_bus()
 	# Finishes even if the inventory pauses the game mid-line.
 	player.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -130,10 +146,23 @@ func _speak(line: AudioStream, cues: Array = []) -> void:
 	player.play()
 	_run_subtitles(cues)
 	await player.finished
+	_speaking = false
 	_duck(ambience, -VOICE_DUCK_DB, 2.5)
 	# Let the reverb tail ring out before freeing the player.
 	await get_tree().create_timer(2.0).timeout
 	player.queue_free()
+
+
+## The first time she comes within sight of a guarded pile, she remarks on it.
+func _check_swarm_sighted() -> void:
+	if _swarm_line_played or _speaking:
+		return
+	for swarm in swarms:
+		var home := swarm.global_position + swarm._home
+		if Vector2(walker.global_position.x - home.x, walker.global_position.z - home.z).length() < SWARM_SIGHT_DISTANCE:
+			_swarm_line_played = true
+			_speak(SWARM_SIGHTED, SWARM_SIGHTED_CUES, SWARM_SIGHTED_GAIN_DB)
+			return
 
 
 func _run_subtitles(cues: Array) -> void:
@@ -312,6 +341,7 @@ func _process(delta: float) -> void:
 		_gather_progress = 0.0
 	_update_prompt()
 	_update_swarm_meter()
+	_check_swarm_sighted()
 
 
 func _grow(delta: float) -> void:
