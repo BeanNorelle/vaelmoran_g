@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cd4hbwvppdj0j"
-path.s3tc="res://.godot/imported/vaelmoran_female_166_foot_wraps_basecolor.jpg-1a54c1dd2b8a31622a67c960715092ca.s3tc.ctex"
+uid="uid://x1ww8ucvgduv"
+path.s3tc="res://.godot/imported/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_basecolor.jpg-bbfc001ba5c993dae330cec338b2b38d.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "2bdbfae60b87f2bed06ce8042294cabe"
+"md5": "1be4032cf2b555a384ca5914d605a583"
 }
 
 [deps]
 
-source_file="res://characters/vaelmoran_female_166_foot_wraps_basecolor.jpg"
-dest_files=["res://.godot/imported/vaelmoran_female_166_foot_wraps_basecolor.jpg-1a54c1dd2b8a31622a67c960715092ca.s3tc.ctex"]
+source_file="res://characters/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_basecolor.jpg"
+dest_files=["res://.godot/imported/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_basecolor.jpg-bbfc001ba5c993dae330cec338b2b38d.s3tc.ctex"]
 
 [params]
 

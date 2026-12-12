@@ -9,7 +9,7 @@ extends CanvasLayer
 
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const FIBRE_SHADER := preload("res://ui/inventory/fibre_panel.gdshader")
-const CHARACTER := "res://characters/vaelmoran_female_166.glb"
+const CHARACTER := "res://characters/vaelmoran_female_167.glb"
 const IDLE := &"wait"
 const SLOT_PX := 60.0
 

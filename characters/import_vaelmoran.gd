@@ -1,7 +1,7 @@
 @tool
 extends "res://characters/import_walker.gd"
 
-# Vaelmoran female (exported from vaelmoran_female_166.blend). Same Mixamo rig
+# Vaelmoran female (exported from vaelmoran_female_167.blend). Same Mixamo rig
 # and drift removal as the old walker; the idle's prompt-length name is
 # shortened so code can refer to it.
 
@@ -10,6 +10,7 @@ const DEFAULT_OUTFIT := ["traveling_tunic_02", "traveling_shoes_01"]
 
 const RENAME := {
 	"a relax idle standing animation_ still occasionally shifting we": &"idle",
+	"Run forward at a slow_ relaxed pace with short_ controlled stri": &"relaxed_run",
 }
 
 func _post_import(scene: Node) -> Object:
@@ -24,7 +25,82 @@ func _post_import(scene: Node) -> Object:
 	var skeleton := scene.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton != null and library.has_animation(&"run") and library.has_animation(&"idle"):
 		settle_run(library.get_animation(&"run"), library.get_animation(&"idle"), skeleton)
+	if library.has_animation(&"relaxed_run") and library.has_animation(&"idle"):
+		var looped := loop_steady(library.get_animation(&"relaxed_run"), library.get_animation(&"idle"), RELAXED_RUN_STEADY)
+		library.remove_animation(&"relaxed_run")
+		library.add_animation(&"relaxed_run", looped)
 	return scene
+
+
+## Part of the relaxed run take that is a steady run, in seconds; after this
+## she slows to a stop.
+const RELAXED_RUN_STEADY := Vector2(0.3, 3.5)
+const LOOP_FPS := 30.0
+const SEAM_FRAMES := 6
+
+
+# Cuts a seamless loop out of the steady stretch of a take: the start and end
+# times whose whole-body poses match best (1.3 to 2.6 s apart, a few strides),
+# with the last frames eased into the first. The hips keep their bob and sway
+# but are centred over the idle's spot.
+func loop_steady(source: Animation, idle: Animation, steady: Vector2) -> Animation:
+	var rotations: Array[int] = []
+	for track in source.get_track_count():
+		if source.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+			rotations.append(track)
+	var step := 1.0 / LOOP_FPS
+	var best := INF
+	var start := steady.x
+	var finish := steady.y
+	var t0 := steady.x
+	while t0 <= steady.x + 1.0:
+		var t1 := t0 + 1.3
+		while t1 <= minf(t0 + 2.6, steady.y):
+			var cost := 0.0
+			for track in rotations:
+				cost += 1.0 - absf(source.rotation_track_interpolate(track, t0).dot(source.rotation_track_interpolate(track, t1)))
+			if cost < best:
+				best = cost
+				start = t0
+				finish = t1
+			t1 += step
+		t0 += step
+	var span := finish - start
+	var frames := roundi(span * LOOP_FPS)
+	var loop := Animation.new()
+	loop.length = frames / LOOP_FPS
+	loop.loop_mode = Animation.LOOP_LINEAR
+	var hip_path := NodePath("Armature/Skeleton3D:" + HIPS)
+	var centre := Vector3.ZERO
+	var hip_track := source.find_track(hip_path, Animation.TYPE_POSITION_3D)
+	if hip_track >= 0:
+		for f in frames:
+			centre += source.position_track_interpolate(hip_track, start + f * step) / frames
+	var idle_track := idle.find_track(hip_path, Animation.TYPE_POSITION_3D)
+	var anchor: Vector3 = idle.track_get_key_value(idle_track, 0) if idle_track >= 0 else centre
+	var shift := Vector3(anchor.x - centre.x, 0.0, anchor.z - centre.z)
+	for track in source.get_track_count():
+		var kind := source.track_get_type(track)
+		if kind not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]:
+			continue
+		var out := loop.add_track(kind)
+		loop.track_set_path(out, source.track_get_path(track))
+		for f in frames + 1:
+			var t := start + f * step
+			var wrap := t - span
+			var seam := smoothstep(frames - SEAM_FRAMES, frames, f)
+			match kind:
+				Animation.TYPE_POSITION_3D:
+					var p := source.position_track_interpolate(track, t).lerp(source.position_track_interpolate(track, wrap), seam)
+					if track == hip_track:
+						p += shift
+					loop.position_track_insert_key(out, f * step, p)
+				Animation.TYPE_ROTATION_3D:
+					loop.rotation_track_insert_key(out, f * step, source.rotation_track_interpolate(track, t).slerp(source.rotation_track_interpolate(track, wrap), seam))
+				Animation.TYPE_SCALE_3D:
+					loop.scale_track_insert_key(out, f * step, source.scale_track_interpolate(track, t).lerp(source.scale_track_interpolate(track, wrap), seam))
+	print("relaxed_run loop: %.2f s to %.2f s (%d frames), seam cost %.3f" % [start, finish, frames, best])
+	return loop
 
 
 const HIPS := "mixamorig_Hips"

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://mvaem5d0w5od"
-path="res://.godot/imported/vaelmoran_female_166.glb-e954eb362927ada34e5a52a6d3a20055.scn"
+uid="uid://c3punbtpcrkse"
+path="res://.godot/imported/vaelmoran_female_167.glb-1a3a3baed28eae5aeb7921b21689a5e0.scn"
 
 [deps]
 
-source_file="res://characters/vaelmoran_female_166.glb"
-dest_files=["res://.godot/imported/vaelmoran_female_166.glb-e954eb362927ada34e5a52a6d3a20055.scn"]
+source_file="res://characters/vaelmoran_female_167.glb"
+dest_files=["res://.godot/imported/vaelmoran_female_167.glb-1a3a3baed28eae5aeb7921b21689a5e0.scn"]
 
 [params]
 

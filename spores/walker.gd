@@ -52,10 +52,10 @@ const IDLE := &"idle"
 const WALK := &"walk"
 const LOOK_AROUND := &"looking side to side"
 var idle_seconds := 0.
-const JOG := &"run"
+const JOG := &"relaxed_run"
 # Gait timing, so switching between walk and run keeps the feet in step:
 # strides per clip, and where in a stride (0..1) the left foot leads furthest.
-const GAIT := {WALK: [2, 0.77], JOG: [2, 0.31]}
+const GAIT := {WALK: [2, 0.77], JOG: [2, 0.5]}
 const GAIT_BLEND := .3
 ## Walk clip playback relative to matching the ground speed.
 const WALK_ANIM_RATE := .8
@@ -224,7 +224,7 @@ func update_locomotion(speed:float, running:bool) -> void:
 		idle_seconds = 0.
 		if running:
 			clip = JOG
-			native_speed = 3.18
+			native_speed = 2.8
 		playback = clampf(speed/native_speed,.55,2.)
 		if not running:
 			playback *= WALK_ANIM_RATE

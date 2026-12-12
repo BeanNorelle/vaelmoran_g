@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c80vxms8bi53r"
-path.s3tc="res://.godot/imported/vaelmoran_female_166_3da54b7f-366c-4762-98ea-6e7c8e05ace3_rm.jpg-a00d09c364a118df6ee2dd7b2342dd6f.s3tc.ctex"
+uid="uid://c2kw1l65nmt4c"
+path.s3tc="res://.godot/imported/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_normal.png-65f9457cc54921c1a8cf6822b91b6618.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "416bde1687cf76f930dc2a5c790287e0"
+"md5": "859e89b41ee6f8e7ebde034fb3c15fd9"
 }
 
 [deps]
 
-source_file="res://characters/vaelmoran_female_166_3da54b7f-366c-4762-98ea-6e7c8e05ace3_rm.jpg"
-dest_files=["res://.godot/imported/vaelmoran_female_166_3da54b7f-366c-4762-98ea-6e7c8e05ace3_rm.jpg-a00d09c364a118df6ee2dd7b2342dd6f.s3tc.ctex"]
+source_file="res://characters/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_normal.png"
+dest_files=["res://.godot/imported/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_normal.png-65f9457cc54921c1a8cf6822b91b6618.s3tc.ctex"]
 
 [params]
 
@@ -25,12 +25,12 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
+roughness/mode=1
+roughness/src_normal="res://characters/vaelmoran_female_167_3da54b7f-366c-4762-98ea-6e7c8e05ace3_normal.png"
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
