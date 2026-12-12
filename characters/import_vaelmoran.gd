@@ -14,7 +14,8 @@ const RENAME := {
 
 func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
-	preload("res://characters/vaelmoran_outfit.gd").wear(scene, DEFAULT_OUTFIT)
+	var outfit := preload("res://characters/vaelmoran_outfit.gd")
+	outfit.wear(scene, DEFAULT_OUTFIT, outfit.FULL_BODY_HIDES)
 	var player: AnimationPlayer = scene.get_node("AnimationPlayer")
 	var library := player.get_animation_library(&"")
 	for old in RENAME:

@@ -12,22 +12,34 @@ class_name VaelmoraOutfit
 # skin under clothing never pokes through.
 
 
+# Body pieces also hidden under anything worn over both body and legs (a long
+# tunic or robe), beyond what the garment mesh itself lists.
+const FULL_BODY_HIDES := ["body_thighs_lower"]
+
+
 static func apply(figure: Node, inventory: VaelmoraInventory) -> void:
 	var models: Array = []
+	var extra: Array = []
 	for stack in inventory.gear.values():
 		if stack != null:
 			var model: String = VaelmoraItems.def(stack.id).get("model", "")
 			if model != "":
 				models.append(model)
-	wear(figure, models)
+				var slots := VaelmoraItems.occupies(stack.id)
+				if "torso" in slots and "legs" in slots:
+					extra.append_array(FULL_BODY_HIDES)
+	wear(figure, models, extra)
 
 
-# Shows exactly the named garment meshes and the body pieces they leave bare.
-static func wear(figure: Node, models: Array) -> void:
+# Shows exactly the named garment meshes and the body pieces they leave bare,
+# hiding `also_hide` pieces as well.
+static func wear(figure: Node, models: Array, also_hide: Array = []) -> void:
 	var wanted := {}
 	for model in models:
 		wanted[model] = true
 	var hidden := {}
+	for part in also_hide:
+		hidden[part] = true
 	var pieces: Array[MeshInstance3D] = []
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 		var extras: Variant = mesh.get_meta("extras", null) if mesh.has_meta("extras") else null
