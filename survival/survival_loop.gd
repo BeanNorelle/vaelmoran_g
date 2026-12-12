@@ -20,12 +20,13 @@ const HUD := preload("res://survival/survival_hud.gd")
 const FIRST_WORDS := preload("res://audio/voice/whole_world_beyond_these_walls.mp3")
 ## This recording is ~5 dB quieter than the line it replaced; this levels it.
 const FIRST_WORDS_GAIN_DB := 5.0
-## Subtitles for it: [seconds into the line, text]; "" clears. Timed to the
-## two phrases in the recording (0.3-2.7 s and 3.7-4.4 s).
+## The recording goes on to "I know it." (3.7-4.4 s); it is cut in the pause
+## before that, after "...beyond these walls." (0.3-2.7 s).
+const FIRST_WORDS_END := 3.0
+## Subtitles for it: [seconds into the line, text]; "" clears.
 const FIRST_WORDS_CUES := [
 	[0.2, "There is a whole world beyond these walls."],
-	[3.6, "I know it."],
-	[5.1, ""],
+	[3.6, ""],
 ]
 ## Her reaction the first time she comes within sight of a guarded guano pile.
 const SWARM_SIGHTED := preload("res://audio/voice/of_course_something_is_already_living_in_it.mp3")
@@ -220,7 +221,7 @@ func _check_first_words() -> void:
 	if h == null or _flat_distance(h.node) < PLATFORM_RADIUS:
 		return
 	_first_words_played = true
-	_speak(FIRST_WORDS, FIRST_WORDS_CUES, FIRST_WORDS_GAIN_DB)
+	_speak(FIRST_WORDS, FIRST_WORDS_CUES, FIRST_WORDS_GAIN_DB, FIRST_WORDS_END)
 
 
 ## The first time she comes within sight of a guarded pile, she remarks on it.
