@@ -53,7 +53,7 @@ static var _first_words_played := false
 @export_group("Guano deposits")
 @export var deposits: Array[NodePath] = []
 ## One per deposit: depleted, common, rich or pristine.
-@export var deposit_quality: PackedStringArray = ["common", "rich", "depleted"]
+@export var deposit_quality: PackedStringArray = ["rich", "rich", "rich"]
 ## Kilograms each deposit holds when full.
 @export var deposit_kg: PackedFloat32Array = [4.0, 6.0, 3.0]
 ## Seconds for a deposit to regrow one kilogram (provisional).
