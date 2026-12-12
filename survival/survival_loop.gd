@@ -16,13 +16,15 @@ class_name VaelmoraSurvivalLoop
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const HUD := preload("res://survival/survival_hud.gd")
 ## The walker's first words, spoken once when the game starts.
-const FIRST_WORDS := preload("res://audio/voice/first_words_vaelmoran_f.mp3")
+const FIRST_WORDS := preload("res://audio/voice/whole_world_beyond_these_walls.mp3")
+## This recording is ~5 dB quieter than the line it replaced; this levels it.
+const FIRST_WORDS_GAIN_DB := 5.0
 ## Subtitles for it: [seconds into the line, text]; "" clears. Timed to the
-## two phrases in the recording (0.3-4.0 s and 5.3-7.9 s).
+## two phrases in the recording (0.3-2.7 s and 3.7-4.4 s).
 const FIRST_WORDS_CUES := [
-	[0.25, "There's a whole world beyond these walls, waiting to be discovered."],
-	[5.2, "I wonder how far my little adventure will take me today."],
-	[8.6, ""],
+	[0.2, "There is a whole world beyond these walls."],
+	[3.6, "I know it."],
+	[5.1, ""],
 ]
 ## Her reaction the first time she comes within sight of a guarded guano pile.
 const SWARM_SIGHTED := preload("res://audio/voice/of_course_something_is_already_living_in_it.mp3")
@@ -111,7 +113,7 @@ func _ready() -> void:
 	if not _first_words_played:
 		_first_words_played = true
 		await get_tree().create_timer(FIRST_WORDS_DELAY).timeout
-		await _speak(FIRST_WORDS, FIRST_WORDS_CUES)
+		await _speak(FIRST_WORDS, FIRST_WORDS_CUES, FIRST_WORDS_GAIN_DB)
 		await get_tree().create_timer(0.6).timeout
 	else:
 		await get_tree().create_timer(1.2).timeout
