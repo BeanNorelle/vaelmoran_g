@@ -215,7 +215,7 @@ shader_parameter/core_size = 0.05
 shader_parameter/bloom_size = 0.31
 shader_parameter/veil_size = 0.46
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vcd1a"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2aq07"]
 render_priority = 127
 shader = ExtResource("51_pc1v3")
 shader_parameter/pigment = ExtResource("52_dpwhb")
@@ -388,7 +388,7 @@ size = 93.0
 script = ExtResource("SporeField")
 
 [node name="Walker Spawn" type="Marker3D" parent="Spore Field" unique_id=2086892214]
-transform = Transform3D(0.8684129, 0.38946602, -0.30687967, -0.3115945, 0.91008073, 0.27324316, 0.38570422, -0.14166588, 0.9116813, -0.22376633, 10.363939, -23.691513)
+transform = Transform3D(0.8684129, 0.38946602, -0.30687967, -0.3115945, 0.91008073, 0.27324316, 0.38570422, -0.14166588, 0.9116813, 39.896984, 10.363939, -38.950977)
 visible = false
 
 [node name="Dwelling Respawn" type="Marker3D" parent="Spore Field" unique_id=1460219377]
@@ -895,7 +895,7 @@ omni_attenuation = 1.7
 [node name="Gateway Halo" type="MeshInstance3D" parent="lampost_02_512" unique_id=897714384]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0.21, 0.62, 0)
 material_override = SubResource("GatewayHaloMat")
-material_overlay = SubResource("ShaderMaterial_vcd1a")
+material_overlay = SubResource("ShaderMaterial_2aq07")
 cast_shadow = 0
 mesh = SubResource("LampHaloQuad")
 
