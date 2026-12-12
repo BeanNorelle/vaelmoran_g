@@ -15,7 +15,8 @@ class_name VaelmoraSurvivalLoop
 
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const HUD := preload("res://survival/survival_hud.gd")
-## The walker's first words, spoken once when the game starts.
+## The walker's first words, spoken once, the first time she steps off the
+## dwelling platform.
 const FIRST_WORDS := preload("res://audio/voice/whole_world_beyond_these_walls.mp3")
 ## This recording is ~5 dB quieter than the line it replaced; this levels it.
 const FIRST_WORDS_GAIN_DB := 5.0
@@ -41,8 +42,9 @@ const SWARM_SIGHT_DISTANCE := 8.0
 ## The recording is ~6 dB quieter than her first words; this levels them.
 const SWARM_SIGHTED_GAIN_DB := 5.0
 static var _swarm_line_played := false
-## Seconds after the level loads before she speaks.
-const FIRST_WORDS_DELAY := 1.0
+## Flat distance from the hearth where the dwelling platform ends. The shelf
+## is level out to ~9-10 m, then a low lip and a drop to the basin floor.
+const PLATFORM_RADIUS := 10.5
 ## How far the cave drone and music dip while she speaks.
 const VOICE_DUCK_DB := -7.0
 ## Only once per launch: reloading the level doesn't repeat her first words.
@@ -110,13 +112,7 @@ func _ready() -> void:
 	hud.walker = walker
 	add_child(hud)
 	_spawn_swarm.call_deferred()
-	if not _first_words_played:
-		_first_words_played = true
-		await get_tree().create_timer(FIRST_WORDS_DELAY).timeout
-		await _speak(FIRST_WORDS, FIRST_WORDS_CUES, FIRST_WORDS_GAIN_DB)
-		await get_tree().create_timer(0.6).timeout
-	else:
-		await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.2).timeout
 	survival.say("Light keeps you alive today.  Cultivation keeps you alive tomorrow.  Guano makes both possible.", P.MYCELIUM_WHITE)
 	await get_tree().create_timer(5.5).timeout
 	survival.say("A bed by the dwelling is ready to harvest.", P.BIO_TEAL)
@@ -165,6 +161,17 @@ func _speak(line: AudioStream, cues: Array = [], gain_db := 0.0, end_at := 0.0) 
 	# Let the reverb tail ring out before freeing the player.
 	await get_tree().create_timer(2.0).timeout
 	player.queue_free()
+
+
+## The first time she steps off the dwelling platform, she says her first words.
+func _check_first_words() -> void:
+	if _first_words_played or _speaking:
+		return
+	var h: Variant = _first("hearth")
+	if h == null or _flat_distance(h.node) < PLATFORM_RADIUS:
+		return
+	_first_words_played = true
+	_speak(FIRST_WORDS, FIRST_WORDS_CUES, FIRST_WORDS_GAIN_DB)
 
 
 ## The first time she comes within sight of a guarded pile, she remarks on it.
@@ -355,6 +362,7 @@ func _process(delta: float) -> void:
 		_gather_progress = 0.0
 	_update_prompt()
 	_update_swarm_meter()
+	_check_first_words()
 	_check_swarm_sighted()
 
 
