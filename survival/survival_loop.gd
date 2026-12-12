@@ -26,9 +26,12 @@ const FIRST_WORDS_CUES := [
 ]
 ## Her reaction the first time she comes within sight of a guarded guano pile.
 const SWARM_SIGHTED := preload("res://audio/voice/of_course_something_is_already_living_in_it.mp3")
+## Only "Of course…" is used: playback stops in the pause before the rest
+## of the recording ("something is already living in it").
+const SWARM_SIGHTED_END := 1.85
 const SWARM_SIGHTED_CUES := [
-	[0.15, "Of course… something is already living in it."],
-	[4.9, ""],
+	[0.15, "Of course…"],
+	[2.6, ""],
 ]
 ## Flat distance to a swarm's pile at which she notices it (about where the
 ## fog lets you see the swarm).
@@ -132,7 +135,9 @@ const VOICE_BUS := &"Voice"
 
 ## Plays a line in the walker's voice through the cave voice bus, ducking the
 ## ambience under it and showing `cues` as subtitles. Returns when the line ends.
-func _speak(line: AudioStream, cues: Array = [], gain_db := 0.0) -> void:
+## `end_at` (seconds, 0 = whole recording) stops the line early with a short
+## fade, for recordings where only the opening is wanted.
+func _speak(line: AudioStream, cues: Array = [], gain_db := 0.0, end_at := 0.0) -> void:
 	_speaking = true
 	var player := AudioStreamPlayer.new()
 	player.stream = line
@@ -145,7 +150,14 @@ func _speak(line: AudioStream, cues: Array = [], gain_db := 0.0) -> void:
 	_duck(ambience, VOICE_DUCK_DB, 0.6)
 	player.play()
 	_run_subtitles(cues)
-	await player.finished
+	if end_at > 0.0 and end_at < line.get_length():
+		await get_tree().create_timer(end_at).timeout
+		var fade := create_tween()
+		fade.tween_property(player, "volume_db", gain_db - 40.0, 0.08)
+		await fade.finished
+		player.stop()
+	else:
+		await player.finished
 	_speaking = false
 	_duck(ambience, -VOICE_DUCK_DB, 2.5)
 	# Let the reverb tail ring out before freeing the player.
@@ -161,7 +173,7 @@ func _check_swarm_sighted() -> void:
 		var home := swarm.global_position + swarm._home
 		if Vector2(walker.global_position.x - home.x, walker.global_position.z - home.z).length() < SWARM_SIGHT_DISTANCE:
 			_swarm_line_played = true
-			_speak(SWARM_SIGHTED, SWARM_SIGHTED_CUES, SWARM_SIGHTED_GAIN_DB)
+			_speak(SWARM_SIGHTED, SWARM_SIGHTED_CUES, SWARM_SIGHTED_GAIN_DB, SWARM_SIGHTED_END)
 			return
 
 
