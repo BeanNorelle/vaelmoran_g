@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_opaque;
 
+#include "res://survival/swarm/swarm_wings.gdshaderinc"
+
 // Draws one guano-swarm insect per particle. INSTANCE_CUSTOM comes from
 // swarm_particles.gdshader: x = random phase, y = in flight (0..1), z = glow.
 
@@ -20,18 +22,7 @@ void vertex() {
 	float fly = INSTANCE_CUSTOM.y;
 	glow = INSTANCE_CUSTOM.z;
 	tail = smoothstep(-0.3, -0.55, VERTEX.z);
-	if (part > 0.9) {
-		float side = sign(VERTEX.x);
-		vec3 hinge = vec3(side * 0.08, 0.12, 0.2);
-		vec3 v = VERTEX - hinge;
-		// Flap about the body axis while flying.
-		float flap = (sin(TIME * 52.0 + phase * 6.2831) * 0.9 + 0.2) * fly * side;
-		v = vec3(v.x * cos(flap) - v.y * sin(flap), v.x * sin(flap) + v.y * cos(flap), v.z);
-		// At rest the wings fold back along the abdomen.
-		float fold = (1.0 - fly) * 1.15 * side;
-		v = vec3(v.x * cos(fold) + v.z * sin(fold), v.y, -v.x * sin(fold) + v.z * cos(fold));
-		VERTEX = hinge + v;
-	}
+	VERTEX = swarm_wing_vertex(VERTEX, part, phase, fly, TIME);
 }
 
 void fragment() {

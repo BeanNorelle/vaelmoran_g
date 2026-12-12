@@ -46,6 +46,7 @@ const LURE_REACH := 14.0
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const PARTICLES := preload("res://survival/swarm/swarm_particles.gdshader")
 const INSECT := preload("res://survival/swarm/swarm_insect.gdshader")
+const INSECT_SILHOUETTE := preload("res://survival/swarm/swarm_insect_silhouette.gdshader")
 
 @export_group("Behaviour (proposed values)")
 @export var detection_radius := 4.0
@@ -181,6 +182,10 @@ func _add_system(variant: int, count: int, body: Color, seed_value: float) -> vo
 		draw.set_shader_parameter("glow_energy", 1.8)
 	elif variant == VaelmoraInsectMesh.Kind.GORGED:
 		draw.set_shader_parameter("glow_energy", 4.0)
+	# Behind a prop the insects show through as crimson marks.
+	var silhouette := ShaderMaterial.new()
+	silhouette.shader = INSECT_SILHOUETTE
+	draw.next_pass = silhouette
 	var mesh := VaelmoraInsectMesh.build(variant)
 	mesh.surface_set_material(0, draw)
 	var p := GPUParticles3D.new()
