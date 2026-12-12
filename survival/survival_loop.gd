@@ -15,6 +15,14 @@ class_name VaelmoraSurvivalLoop
 
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const HUD := preload("res://survival/survival_hud.gd")
+## The walker's first words, spoken once when the game starts.
+const FIRST_WORDS := preload("res://audio/voice/first_words_vaelmoran_f.mp3")
+## Seconds after the level loads before she speaks.
+const FIRST_WORDS_DELAY := 1.0
+## How far the cave drone and music dip while she speaks.
+const VOICE_DUCK_DB := -7.0
+## Only once per launch: reloading the level doesn't repeat her first words.
+static var _first_words_played := false
 
 @export var walker_path: NodePath
 @export var spawn_path: NodePath
@@ -76,7 +84,13 @@ func _ready() -> void:
 	hud.walker = walker
 	add_child(hud)
 	_spawn_swarm.call_deferred()
-	await get_tree().create_timer(1.2).timeout
+	if not _first_words_played:
+		_first_words_played = true
+		await get_tree().create_timer(FIRST_WORDS_DELAY).timeout
+		await _speak(FIRST_WORDS)
+		await get_tree().create_timer(0.6).timeout
+	else:
+		await get_tree().create_timer(1.2).timeout
 	survival.say("Light keeps you alive today.  Cultivation keeps you alive tomorrow.  Guano makes both possible.", P.MYCELIUM_WHITE)
 	await get_tree().create_timer(5.5).timeout
 	survival.say("A bed by the dwelling is ready to harvest.", P.BIO_TEAL)
@@ -85,6 +99,92 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if survival != null:
 		survival.active = false
+	var voice_bus := AudioServer.get_bus_index(VOICE_BUS)
+	if voice_bus > 0:
+		AudioServer.remove_bus(voice_bus)
+
+
+# ------------------------------------------------------------------ voice
+
+const VOICE_BUS := &"Voice"
+
+
+## Plays a line in the walker's voice through the cave voice bus, ducking the
+## ambience under it. Returns when the line ends.
+func _speak(line: AudioStream) -> void:
+	var player := AudioStreamPlayer.new()
+	player.stream = line
+	player.bus = _voice_bus()
+	# Finishes even if the inventory pauses the game mid-line.
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(player)
+	var ambience := _ambience_players()
+	_duck(ambience, VOICE_DUCK_DB, 0.6)
+	player.play()
+	await player.finished
+	_duck(ambience, -VOICE_DUCK_DB, 2.5)
+	# Let the reverb tail ring out before freeing the player.
+	await get_tree().create_timer(2.0).timeout
+	player.queue_free()
+
+
+## The voice's own bus: a tighter, clearer cave than the Cave bus, whose long
+## wet reverb and echo would smear the words. Dry recording in, cavern out.
+func _voice_bus() -> StringName:
+	if AudioServer.get_bus_index(VOICE_BUS) >= 0:
+		return VOICE_BUS
+	var index := AudioServer.bus_count
+	AudioServer.add_bus(index)
+	AudioServer.set_bus_name(index, VOICE_BUS)
+	AudioServer.set_bus_send(index, &"Master")
+	var highpass := AudioEffectHighPassFilter.new()
+	highpass.cutoff_hz = 95.0
+	AudioServer.add_bus_effect(index, highpass)
+	# Rock swallows the air in a voice: soften the top end a little.
+	var lowpass := AudioEffectLowPassFilter.new()
+	lowpass.cutoff_hz = 8500.0
+	lowpass.resonance = 0.5
+	AudioServer.add_bus_effect(index, lowpass)
+	var reverb := AudioEffectReverb.new()
+	reverb.predelay_msec = 45.0
+	reverb.predelay_feedback = 0.25
+	reverb.room_size = 0.78
+	reverb.damping = 0.55
+	reverb.spread = 0.85
+	reverb.hipass = 0.25
+	reverb.dry = 0.92
+	reverb.wet = 0.24
+	AudioServer.add_bus_effect(index, reverb)
+	# A faint slap off the far basin wall.
+	var echo := AudioEffectDelay.new()
+	echo.dry = 1.0
+	echo.tap1_active = true
+	echo.tap1_delay_ms = 190.0
+	echo.tap1_level_db = -22.0
+	echo.tap1_pan = -0.15
+	echo.tap2_active = true
+	echo.tap2_delay_ms = 410.0
+	echo.tap2_level_db = -30.0
+	echo.tap2_pan = 0.2
+	echo.feedback_active = false
+	AudioServer.add_bus_effect(index, echo)
+	return VOICE_BUS
+
+
+## The level's ambient beds (drone, music, hum) to duck under a voice line.
+func _ambience_players() -> Array[AudioStreamPlayer]:
+	var out: Array[AudioStreamPlayer] = []
+	var atmosphere := get_parent().get_node_or_null(^"Atmosphere")
+	if atmosphere != null:
+		for node in atmosphere.find_children("*", "AudioStreamPlayer", true, false):
+			out.append(node as AudioStreamPlayer)
+	return out
+
+
+func _duck(players: Array[AudioStreamPlayer], by_db: float, seconds: float) -> void:
+	for p in players:
+		if is_instance_valid(p):
+			create_tween().tween_property(p, "volume_db", p.volume_db + by_db, seconds)
 
 
 # --------------------------------------------------------------- stations
