@@ -37,7 +37,7 @@ mesh = SubResource("Footprint")
 
 [node name="Female Character" parent="Figure" instance=ExtResource("Character")]
 rotation = Vector3(0, 3.14159265, 0)
-scale = Vector3(1.83, 1.83, 1.83)
+scale = Vector3(2.196, 2.196, 2.196)
 
 [node name="Survey Lantern" type="OmniLight3D" parent="Figure"]
 position = Vector3(0.24, 1.05, -0.35)
