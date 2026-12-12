@@ -56,7 +56,8 @@ const BUZZ := preload("res://audio/sfx/swarm_buzz.mp3")
 const BUZZ_CUTOFF := [900.0, 1800.0, 4500.0, 9500.0, 8000.0, 3000.0, 6000.0]
 
 @export_group("Behaviour (proposed values)")
-@export var detection_radius := 4.0
+## Hearing range around the pile (8 m, doubled from the 4 m in the design).
+@export var detection_radius := 8.0
 @export var attack_windup := 1.5
 ## Multiplies agitation gained; set from deposit quality.
 @export var aggression := 1.0
