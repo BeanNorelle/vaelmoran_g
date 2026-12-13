@@ -91,21 +91,24 @@ static var _first_words_played := false
 @export var lure_seconds := 15.0
 ## How long a picked wild Cremini patch takes to push up each new cap.
 @export var wild_cap_seconds := 60.0
-## Planters (nodes in group "planter", such as the empty interactive bed) are
-## beds too, and show the crop growing in them: for Cremini, one of these four
-## models stands on the soil - pinheads, buttons and young caps through the
-## growing time in thirds, then the mature cluster when it is ready to pick.
+## Planters (nodes in group "planter", such as the interactive beds) are beds
+## too, and show the crop growing in them. Each crop's models run from first
+## growth to ready: all but the last share the growing time equally, the last
+## stands in the bed when it is ready to pick.
 @export var cremini_stage_scenes: Array[PackedScene] = [
 	preload("res://terrain/mushrooms/cremini_stage_1.glb"),
 	preload("res://terrain/mushrooms/cremini_stage_2.glb"),
 	preload("res://terrain/mushrooms/cremini_stage_3.glb"),
 	preload("res://terrain/mushrooms/cremini_stage_4.glb"),
 ]
-## Where the crop model stands in the planter's own space: the soil height and
-## its size (the stage models are 1 m across; the planter model is 1 m across
-## with ~0.8 m of soil inside its rim).
-@export var planter_soil_height := 0.13
-@export var planter_crop_scale := 0.55
+## Threadcaps, the fibrous fungi a bed grows for fibre.
+@export var threadcap_stage_scenes: Array[PackedScene] = [
+	preload("res://terrain/mushrooms/mushroom_threadcap_stage_01.glb"),
+	preload("res://terrain/mushrooms/mushroom_threadcap_stage_02.glb"),
+	preload("res://terrain/mushrooms/mushroom_threadcap_stage_03.glb"),
+]
+## How much of a planter's soil (measured inside its rim) the crop covers.
+@export var planter_crop_fill := 0.7
 @export_group("Dwelling")
 @export var hearth: NodePath
 ## Distance from the hearth that still counts as being at the dwelling.
@@ -380,7 +383,8 @@ func _build_stations() -> void:
 			continue
 		var bed := {"kind": "bed", "node": node, "radius": _reach_of(node),
 			"crop": "", "elapsed": 0.0, "duration": 0.0, "yield": 0, "item": "",
-			"planter": true, "crop_stage": 0}
+			"planter": true, "crop_stage": ""}
+		_measure_planter(bed)
 		bed["label"] = _bed_label(node)
 		_stations.append(bed)
 		_update_bed_visual(bed)
@@ -918,21 +922,68 @@ func _update_bed_visual(s: Dictionary) -> void:
 		label.text = "●".repeat(stage) + "○".repeat(STAGES - stage)
 
 
-## Which crop model a planter shows: 0 none, 1-3 growing, 4 ready. Only Cremini
-## have stage models so far; other crops show the label alone.
+func _crop_stage_scenes(item: String) -> Array[PackedScene]:
+	match item:
+		"cremini":
+			return cremini_stage_scenes
+		"fungal_thread":
+			return threadcap_stage_scenes
+	return []
+
+
+## Which crop model a planter shows: 0 none, then 1..n-1 through the growing
+## time in equal parts, n when ready. Crops without models show the label alone.
 func _crop_model_stage(s: Dictionary) -> int:
-	if s.crop != "cremini" or cremini_stage_scenes.size() < 4:
+	var n := _crop_stage_scenes(s.crop).size()
+	if s.crop == "" or n == 0:
 		return 0
-	if s.elapsed >= s.duration:
-		return 4
-	return mini(3, int(s.elapsed / s.duration * 3.0) + 1)
+	if s.elapsed >= s.duration or n == 1:
+		return n
+	return mini(n - 1, int(s.elapsed / s.duration * (n - 1)) + 1)
+
+
+## The soil height and the width inside the rim, in the planter's own space,
+## read from its mesh: the top of the ground near the middle, and the first
+## ring out from it that rises clear of that ground.
+func _measure_planter(s: Dictionary) -> void:
+	var node: Node3D = s.node
+	var to_local := node.global_transform.affine_inverse()
+	var points := PackedVector3Array()
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh := (child as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		var xf := to_local * (child as MeshInstance3D).global_transform
+		for i in mesh.get_surface_count():
+			for v: Vector3 in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				points.append(xf * v)
+	var reach := 0.0
+	for v in points:
+		reach = maxf(reach, Vector2(v.x, v.z).length())
+	var ring_top := func(r: float, band: float) -> float:
+		var top := -INF
+		for v in points:
+			if absf(Vector2(v.x, v.z).length() - r) < band:
+				top = maxf(top, v.y)
+		return top
+	var soil: float = ring_top.call(0.0, reach * 0.15)
+	var inner := reach * 0.8
+	var r := reach * 0.1
+	while r < reach:
+		if ring_top.call(r, reach * 0.03) > soil + reach * 0.05:
+			inner = r
+			break
+		r += reach * 0.025
+	s.soil = soil if is_finite(soil) else 0.0
+	s.crop_width = inner * 2.0 * planter_crop_fill
 
 
 func _show_crop_model(s: Dictionary) -> void:
 	var stage := _crop_model_stage(s)
-	if stage == s.get("crop_stage", -1):
+	var key := "%s:%d" % [s.crop, stage]
+	if key == s.get("crop_stage", ""):
 		return
-	s.crop_stage = stage
+	s.crop_stage = key
 	var node: Node3D = s.node
 	var old := node.get_node_or_null(^"Crop")
 	if old != null:
@@ -940,16 +991,17 @@ func _show_crop_model(s: Dictionary) -> void:
 		old.queue_free()
 	if stage == 0:
 		return
-	var crop := cremini_stage_scenes[stage - 1].instantiate() as Node3D
+	var crop := _crop_stage_scenes(s.crop)[stage - 1].instantiate() as Node3D
 	crop.name = "Crop"
 	node.add_child(crop)
 	# Same turn for every stage in a bed, so the cluster grows in place.
 	var turn := float(hash(str(node.get_path())) % 360)
-	crop.position = Vector3(0.0, planter_soil_height, 0.0)
+	crop.position = Vector3(0.0, s.get("soil", 0.0), 0.0)
 	crop.rotation_degrees.y = turn
-	# Undo any squash in the planter's own transform so the caps keep their shape.
+	# The stage models are 1 m across. Undo any squash in the planter's own
+	# transform so the caps keep their shape.
 	var squash := node.global_transform.basis.get_scale()
-	var size := Vector3(1.0, squash.x / maxf(squash.y, 0.001), 1.0) * planter_crop_scale
+	var size := Vector3(1.0, squash.x / maxf(squash.y, 0.001), 1.0) * float(s.get("crop_width", 0.55))
 	if is_inside_tree() and get_tree().get_frame() > 2:
 		# A new stage pushes up out of the soil rather than popping in.
 		crop.scale = size * Vector3(0.85, 0.6, 0.85)
