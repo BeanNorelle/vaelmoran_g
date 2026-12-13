@@ -9,7 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://cj5x6u6iyj4b2" path="res://terrain/mushrooms/folded_leather_stack_512.glb" id="8_ge28o"]
 [ext_resource type="PackedScene" uid="uid://dslibiatikpes" path="res://terrain/mushrooms/cliff_face_01_512.glb" id="8_i4evi"]
 [ext_resource type="PackedScene" uid="uid://dce4d331m20jx" path="res://terrain/mushrooms/mushroom_bed_2_512.glb" id="9_hqbyw"]
-[ext_resource type="PackedScene" uid="uid://qg8ilj2k7nev" path="res://terrain/mushrooms/mushroom_bed_3_512.glb" id="10_hqbyw"]
 [ext_resource type="PackedScene" uid="uid://bgk1sxl6emy01" path="res://terrain/mushrooms/dead_athropod_01_512.glb" id="13_euc6w"]
 [ext_resource type="PackedScene" uid="uid://bwsqk1gjs7m6r" path="res://terrain/mushrooms/guano_mound_03_512.glb" id="14_2h2uf"]
 [ext_resource type="PackedScene" uid="uid://cim7v8r1p48ty" path="res://terrain/mushrooms/guano_mound_02_512.glb" id="15_y1gej"]
@@ -23,6 +22,7 @@
 [ext_resource type="PackedScene" uid="uid://h6j2q15153mf" path="res://terrain/mushrooms/cliff_face_01.glb" id="22_ifknc"]
 [ext_resource type="PackedScene" uid="uid://bbpuamfd3mo51" path="res://terrain/rockspire_biolume_01.glb" id="22_mh0d3"]
 [ext_resource type="PackedScene" uid="uid://0a74nuimnxf3" path="res://terrain/mushrooms/rock_spires_01_512.glb" id="23_hqbyw"]
+[ext_resource type="PackedScene" uid="uid://byjkdsd7olhx0" path="res://terrain/mushrooms/fantasy mushroom 3d model.glb" id="24_dat8m"]
 [ext_resource type="PackedScene" uid="uid://do7uxyvwymjb0" path="res://terrain/mushrooms/puff_mushroom_01_200k.glb" id="24_i4evi"]
 [ext_resource type="PackedScene" uid="uid://cugtgof1mpx77" path="res://terrain/mushrooms/fruit_basket_01_512.glb" id="24_ordmu"]
 [ext_resource type="PackedScene" uid="uid://cdmt7c7oityaj" path="res://terrain/mushrooms/puff_mushroom_02_512.glb" id="25_ge28o"]
@@ -34,13 +34,24 @@
 [ext_resource type="PackedScene" uid="uid://bgf1ppkl0ptow" path="res://terrain/mushrooms/lampost_02_512.glb" id="44_ifknc"]
 [ext_resource type="Shader" uid="uid://bqc3gy2xorjca" path="res://terrain/mushrooms/entrance_lamp_glow.gdshader" id="51_pc1v3"]
 [ext_resource type="Texture2D" uid="uid://dnsbo7kn50cln" path="res://terrain/mushrooms/lampost_02_512_lampost_02_basecolor.jpg" id="52_dpwhb"]
+[ext_resource type="PackedScene" uid="uid://ct3ynbkkgwspc" path="res://terrain/mushrooms/fallen_fungal_trunk_01.glb" id="60_dog7n"]
+[ext_resource type="PackedScene" uid="uid://c7n71g5lmross" path="res://terrain/mushrooms/mushroom_hollow_bloom.glb" id="61_qhlc8"]
+[ext_resource type="PackedScene" uid="uid://dpdt70iof5lo1" path="res://terrain/mushrooms/blue_mushroom_01_512.glb" id="62_kghoj"]
+[ext_resource type="PackedScene" uid="uid://g7dpox846mvj" path="res://terrain/mushrooms/mushroom_stonebracket.glb" id="63_uuek8"]
+[ext_resource type="PackedScene" uid="uid://ccunesbmdtmvm" path="res://terrain/mushrooms/wild_cremini_large_01.glb" id="64_kghoj"]
+[ext_resource type="PackedScene" uid="uid://bak6f0ulvbovr" path="res://terrain/mushrooms/wild_cremini_small_01.glb" id="65_uuek8"]
+[ext_resource type="PackedScene" uid="uid://dy4xoi4reysqo" path="res://terrain/mushrooms/rock_spires_01.glb" id="66_xl046"]
+[ext_resource type="PackedScene" uid="uid://024my83r5l6b" path="res://terrain/mushrooms/mushroom_azure_gill.glb" id="71_pk385"]
+[ext_resource type="PackedScene" uid="uid://dxqkk0b6vhs3i" path="res://terrain/mushrooms/mushroom_interactive_bed_512.glb" id="72_6qjxo"]
+[ext_resource type="PackedScene" uid="uid://croh8lq4n7rvn" path="res://terrain/mushrooms/mushroom_bed_interactive_02.glb" id="72_hvxlw"]
+[ext_resource type="PackedScene" path="res://terrain/atmosphere/ambient_sounds.tscn" id="AmbientSounds"]
 [ext_resource type="Shader" uid="uid://cvarqnj16gcs6" path="res://terrain/ash_terrain3d.gdshader" id="AshTerrain"]
 [ext_resource type="Script" uid="uid://bcouf2j7svphd" path="res://terrain/atmosphere/AtmosphereController.gd" id="AtmosphereController"]
 [ext_resource type="Terrain3DAssets" uid="uid://ct2mmdrg3d2rd" path="res://terrain/paths/ground_cover/basin_terrain_assets.tres" id="BasinAssets"]
 [ext_resource type="Script" uid="uid://d2rjjl7qagj0e" path="res://terrain/mushrooms/bed_state.gd" id="BedState"]
 [ext_resource type="PackedScene" uid="uid://cn0yofsyslx01" path="res://terrain/mushrooms/bonfire_01_512.glb" id="BonfireProp"]
 [ext_resource type="Script" uid="uid://ys385k4xgh4u" path="res://terrain/mushrooms/biolume_variation.gd" id="CapVariation"]
-[ext_resource type="AudioStream" uid="uid://bc8h7kl864ny2" path="res://terrain/atmosphere/dark_underground_drone.ogg" id="CaveDrone"]
+[ext_resource type="AudioStream" uid="uid://bnyq4oj7ni6ct" path="res://audio/ambience/cave_ambience.mp3" id="CaveDrone"]
 [ext_resource type="AudioStream" uid="uid://cbmmeixbw16b0" path="res://terrain/atmosphere/gloomy_cave.ogg" id="CaveMusic"]
 [ext_resource type="PackedScene" uid="uid://bhkoer1gcefpg" path="res://terrain/central_depression_barrier.tscn" id="DepressionBarrier"]
 [ext_resource type="PackedScene" path="res://terrain/mushrooms/dwelling_biolume.tscn" id="DwellingBiolume"]
@@ -51,13 +62,16 @@
 [ext_resource type="Script" uid="uid://x43jl5qc45sh" path="res://terrain/mushrooms/hearth_fire.gd" id="HearthFire"]
 [ext_resource type="Shader" uid="uid://b63ujh7wwqci0" path="res://terrain/mushrooms/lamp_halo.gdshader" id="LampHalo"]
 [ext_resource type="Script" uid="uid://qe47d5nkav4p" path="res://terrain/atmosphere/lamp_lift.gd" id="LampLift"]
+[ext_resource type="Script" uid="uid://yo60em5ewkfx" path="res://terrain/shelf/mesh_collision.gd" id="MeshCollisionScript"]
+[ext_resource type="PackedScene" path="res://terrain/shelf/mycelial_shelf.tscn" id="MycelialShelf"]
 [ext_resource type="PackedScene" path="res://terrain/mushrooms/puff_spores.tscn" id="PuffSpores"]
+[ext_resource type="PackedScene" path="res://terrain/shelf/shelf_lighting.tscn" id="ShelfLighting"]
 [ext_resource type="Script" uid="uid://d1h8rxulhkvxv" path="res://terrain/mushrooms/spore_drift.gd" id="SporeDrift"]
 [ext_resource type="Script" uid="uid://btqvfes0vjcag" path="res://spores/field.gd" id="SporeField"]
 [ext_resource type="PackedScene" path="res://spores/walker.tscn" id="SporeWalker"]
 [ext_resource type="Script" uid="uid://c3w0608rlfcgh" path="res://survival/survival_loop.gd" id="SurvivalLoop"]
 [ext_resource type="Shader" uid="uid://loep4rsh32da" path="res://terrain/atmosphere/cavern_visibility.gdshader" id="VisibilityShader"]
-[ext_resource type="PackedScene" path="res://terrain/shelf/mycelial_shelf.tscn" id="MycelialShelf"]
+[ext_resource type="Script" uid="uid://dqnkejaf546v6" path="res://terrain/shelf/wild_cremini.gd" id="WildCreminiScript"]
 
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
@@ -216,7 +230,7 @@ shader_parameter/core_size = 0.05
 shader_parameter/bloom_size = 0.31
 shader_parameter/veil_size = 0.46
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2aq07"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6qjxo"]
 render_priority = 127
 shader = ExtResource("51_pc1v3")
 shader_parameter/pigment = ExtResource("52_dpwhb")
@@ -266,11 +280,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.238503, 10.5849905, -39.94
 [node name="mushroom_bed_2_512" parent="GroundBody" unique_id=986907974 instance=ExtResource("9_hqbyw")]
 transform = Transform3D(3.6378531, 0.5624717, -1.5651343, -0.48616812, 3.9595225, 0.29295284, 1.5904899, -0.07620022, 3.6694062, 33.44371, 10.846523, -40.452106)
 script = ExtResource("BedState")
-
-[node name="mushroom_bed_3_512" parent="GroundBody" unique_id=370539316 instance=ExtResource("10_hqbyw")]
-transform = Transform3D(2.4307818, 0.21060124, 0.53445953, -0.21692385, 2.9813042, 0.17404239, -0.51891094, -0.25975612, 2.4308612, 35.900208, 10.67425, -37.280617)
-script = ExtResource("BedState")
-growth_state = 0
 
 [node name="puff_mushroom_01_200k" parent="GroundBody" unique_id=1464157443 instance=ExtResource("24_i4evi")]
 transform = Transform3D(6.9945965, -0.12635534, 0.24425924, 0.12214823, 6.997868, 0.12216684, -0.24639004, -0.117810264, 6.994671, -2.5005436, 10.6833725, -28.024218)
@@ -341,6 +350,33 @@ transform = Transform3D(1, 0, 0, 0, 1.9632543, -0.19080901, 0, 0.38161802, 0.981
 [node name="cliff_face_01" parent="GroundBody" unique_id=1361970820 instance=ExtResource("22_ifknc")]
 transform = Transform3D(-1.234543, 0, 2.7342098, 0, 3, 0, -2.7342098, 0, -1.234543, 31.962543, 10.044107, -39.48431)
 
+[node name="fantasy mushroom 3d model" parent="GroundBody" unique_id=800979666 instance=ExtResource("24_dat8m")]
+transform = Transform3D(0.6882427, 0.18463622, 2.3962955, -0.1585584, 2.4906697, -0.1463681, -2.3981616, -0.11168637, 0.6973843, -29.094967, 14.473543, -40.51577)
+
+[node name="biolume_teal_01_512" parent="GroundBody" unique_id=827167273 instance=ExtResource("38_tlsuk")]
+transform = Transform3D(0.8402693, 0.4257716, 0.89591634, -0.38376692, 1.2222574, -0.2209303, -0.91469663, -0.1216784, 0.9157095, -28.456121, 14.196134, -42.70298)
+
+[node name="biolume_mint_01_517" parent="GroundBody" unique_id=1414697618 instance=ExtResource("17_m4yah")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -25.274284, 13.6139, -47.32197)
+
+[node name="biolume_mint_02_515" parent="GroundBody" unique_id=1417009989 instance=ExtResource("32_ukflg")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -19.721138, 13.66323, -46.07018)
+
+[node name="biolume_mint_01_518" parent="GroundBody" unique_id=1311393810 instance=ExtResource("17_m4yah")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, -21.788746, 13.615632, -45.47201)
+
+[node name="biolume_purple_01_512" parent="GroundBody" unique_id=1683645195 instance=ExtResource("33_om43a")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -18.8293, 14.03267, -47.40158)
+
+[node name="fungal_network_01_512" parent="GroundBody" unique_id=2004909109 instance=ExtResource("18_ef6p0")]
+transform = Transform3D(3.9407637, -0.043292936, 0.6827637, 0.065031126, 2.6666453, 0.0050066393, -0.6827542, 0.004112334, 3.9412951, -23.127428, 13.732885, -44.894897)
+
+[node name="rock_spires_01_514" parent="GroundBody" unique_id=219591022 instance=ExtResource("23_hqbyw")]
+transform = Transform3D(-1.3417922, 0, 2.6832058, 0, 3, 0, -2.6832058, 0, -1.3417922, -29.199183, 14.041692, -42.905346)
+
+[node name="fantasy mushroom 3d model2" parent="GroundBody" unique_id=2085007421 instance=ExtResource("24_dat8m")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -24.707813, 14.250459, -37.95717)
+
 [node name="Perimeter Crags" type="MeshInstance3D" parent="." unique_id=1641777724]
 material_override = SubResource("Ground")
 mesh = ExtResource("5_gtb4o")
@@ -389,7 +425,7 @@ size = 93.0
 script = ExtResource("SporeField")
 
 [node name="Walker Spawn" type="Marker3D" parent="Spore Field" unique_id=2086892214]
-transform = Transform3D(0.8684129, 0.38946602, -0.30687967, -0.3115945, 0.91008073, 0.27324316, 0.38570422, -0.14166588, 0.9116813, 39.896984, 10.363939, -38.950977)
+transform = Transform3D(0.9407763, 0.33590004, -0.04594936, -0.3043072, 0.89638454, 0.32232243, 0.14945637, -0.2892506, 0.94551414, 40.186714, 10.363939, -38.082607)
 visible = false
 
 [node name="Dwelling Respawn" type="Marker3D" parent="Spore Field" unique_id=1460219377]
@@ -428,7 +464,7 @@ mesh = SubResource("VisibilityQuad")
 
 [node name="Cave Drone" type="AudioStreamPlayer" parent="Atmosphere" unique_id=2027602354]
 stream = ExtResource("CaveDrone")
-volume_db = -10.14
+volume_db = -11.6
 autoplay = true
 
 [node name="Cave Music" type="AudioStreamPlayer" parent="Atmosphere" unique_id=295679308]
@@ -443,7 +479,7 @@ ignore = Array[NodePath]([NodePath("../../Spore Field/Walker/Figure/Survey Lante
 [node name="dweller_mushroom" type="Node3D" parent="." unique_id=1384457416]
 
 [node name="mushroom_bed_1" parent="dweller_mushroom" unique_id=1819389277 instance=ExtResource("16_mjclu")]
-transform = Transform3D(2.770967, 0.2614672, -1.1195433, -0.2424282, 2.988584, 0.0979473, 1.1238198, 0, 2.7815516, 36, 10.45, -44.602535)
+transform = Transform3D(2.770967, 0.2614672, -1.1195433, -0.2424282, 2.988584, 0.0979473, 1.1238198, 0, 2.7815516, 36.413204, 10.45, -45.502083)
 script = ExtResource("BedState")
 growth_state = 2
 
@@ -602,14 +638,14 @@ transform = Transform3D(-1.8487337, 0, -4.645663, 0, 9, 0, 4.645663, 0, -1.84873
 transform = Transform3D(-1.856839, 0, 4.6424294, 0, 7, 0, -4.6424294, 0, -1.856839, 33.57904, 8.32157, -36.212124)
 
 [node name="puff_mushroom_02_512" parent="." unique_id=96510355 instance=ExtResource("25_ge28o")]
-transform = Transform3D(1.4454209, 0.39764047, 0.05138744, -0.38109577, 1.4222686, -0.28621352, -0.12459787, 0.26274365, 1.4715439, 0.27318835, 10.013211, -42.421772)
+transform = Transform3D(1.4619462, 0.32650915, 0.078134894, -0.30784237, 1.4430068, -0.2701198, -0.13396382, 0.24723154, 1.4734075, -22.8602, 14.493815, -50.922283)
 
 [node name="biolume_purple_01_512" parent="." unique_id=2048655266 instance=ExtResource("33_om43a")]
 transform = Transform3D(1.187306, 0, -1.2166777, 0, 1.7, 0, 1.2166777, 0, 1.187306, 46.780025, 10.481776, -38.32099)
 
 [node name="Dwelling Detail" type="Node" parent="." unique_id=1964062207]
 script = ExtResource("DwellingDetail")
-props = Array[NodePath]([NodePath("../GroundBody/rock_spires_01_512"), NodePath("../GroundBody/cliff_face_01_512"), NodePath("../GroundBody/rock_spires_01_513"), NodePath("../GroundBody/folded_leather_stack_512"), NodePath("../GroundBody/mushroom_bed_2_512"), NodePath("../GroundBody/mushroom_bed_3_512"), NodePath("../GroundBody/biolume_mint_01_512"), NodePath("../dweller_mushroom"), NodePath("../carapace_dwelling_02"), NodePath("../rock_spires_01_512"), NodePath("../fruit_basket_01_512"), NodePath("../cliff_face_01_512"), NodePath("../cliff_face_01_513"), NodePath("../biolume_purple_01_512")])
+props = Array[NodePath]([NodePath("../GroundBody/rock_spires_01_512"), NodePath("../GroundBody/cliff_face_01_512"), NodePath("../GroundBody/rock_spires_01_513"), NodePath("../GroundBody/folded_leather_stack_512"), NodePath("../GroundBody/mushroom_bed_2_512"), NodePath(""), NodePath("../GroundBody/biolume_mint_01_512"), NodePath("../dweller_mushroom"), NodePath("../carapace_dwelling_02"), NodePath("../rock_spires_01_512"), NodePath("../fruit_basket_01_512"), NodePath("../cliff_face_01_512"), NodePath("../cliff_face_01_513"), NodePath("../biolume_purple_01_512")])
 
 [node name="biolume_teal_01_512" parent="." unique_id=508026695 instance=ExtResource("38_tlsuk")]
 transform = Transform3D(1.6938618, 0, 0.36622587, 0, 2.6, 0, -0.36622587, 0, 1.6938618, 43.88163, 10.327846, -49.28742)
@@ -896,7 +932,7 @@ omni_attenuation = 1.7
 [node name="Gateway Halo" type="MeshInstance3D" parent="lampost_02_512" unique_id=897714384]
 transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0.21, 0.62, 0)
 material_override = SubResource("GatewayHaloMat")
-material_overlay = SubResource("ShaderMaterial_2aq07")
+material_overlay = SubResource("ShaderMaterial_6qjxo")
 cast_shadow = 0
 mesh = SubResource("LampHaloQuad")
 
@@ -978,8 +1014,60 @@ walker_path = NodePath("../Spore Field/Walker")
 spawn_path = NodePath("../Spore Field/Walker Spawn")
 respawn_path = NodePath("../Spore Field/Dwelling Respawn")
 deposits = Array[NodePath]([NodePath("../GroundBody/guano_mound_01_512"), NodePath("../GroundBody/guano_mound_02_512"), NodePath("../GroundBody/guano_mound_03_512")])
-beds = Array[NodePath]([NodePath("../dweller_mushroom/mushroom_bed_1"), NodePath("../GroundBody/mushroom_bed_2_512"), NodePath("../GroundBody/mushroom_bed_3_512")])
 hearth = NodePath("../carapace_dwelling_02/Hearth Coal")
 chitin_source = NodePath("../GroundBody/dead_athropod_01_512")
 
 [node name="Mycelial Shelf" parent="." unique_id=1954022711 instance=ExtResource("MycelialShelf")]
+visible = false
+
+[node name="fallen_fungal_trunk_01" parent="." unique_id=1360383821 instance=ExtResource("60_dog7n")]
+transform = Transform3D(5.915738, 0, 1.00202, 0, 5.9999995, 0, -1.00202, 0, 5.915738, -23.65152, 12.93821, -45.78326)
+
+[node name="Collision" type="StaticBody3D" parent="fallen_fungal_trunk_01" unique_id=1495360703]
+script = ExtResource("MeshCollisionScript")
+
+[node name="mushroom_hollow_bloom" parent="." unique_id=1759929135 instance=ExtResource("61_qhlc8")]
+transform = Transform3D(1.1819516, -0.048877954, 1.1502618, -0.01901537, 1.647459, 0.08954452, -1.1511426, -0.077399954, 1.1795679, -23.87205, 13.116627, -49.11441)
+
+[node name="blue_mushroom_01_512" parent="." unique_id=1528668511 instance=ExtResource("62_kghoj")]
+transform = Transform3D(1.125115, 0, 0.9920267, 0, 1.5, 0, -0.9920267, 0, 1.125115, -28.62933, 14.35749, -47.27871)
+
+[node name="mushroom_stonebracket" parent="." unique_id=972137310 instance=ExtResource("63_uuek8")]
+transform = Transform3D(1.9538031, 0.0843416, 0.41897473, -0.0862555, 1.9981391, 5.7560506e-10, -0.4185849, -0.018069437, 1.9556227, -28.360674, 14.225534, -44.369167)
+
+[node name="wild_cremini_large_01" parent="." unique_id=1197143319 groups=["resource_pickup", "wild_cremini"] instance=ExtResource("64_kghoj")]
+transform = Transform3D(1.196458, 0, 0.09212945, 0, 1.2, 0, -0.09212945, 0, 1.196458, -23.53222, 13.935129, -45.837765)
+script = ExtResource("WildCreminiScript")
+caps = 5
+glow = 0.55
+
+[node name="wild_cremini_small_01" parent="." unique_id=1408072545 groups=["resource_pickup", "wild_cremini"] instance=ExtResource("65_uuek8")]
+transform = Transform3D(0.8750573, 0.2182183, 0.4320365, 0, 0.89260167, -0.4508462, -0.48401937, 0.39451626, 0.78107756, -23.018011, 13.802306, -44.82179)
+script = ExtResource("WildCreminiScript")
+caps = 3
+glow = 0.55
+
+[node name="rock_spires_01" parent="." unique_id=1307106386 instance=ExtResource("66_xl046")]
+transform = Transform3D(5.999691, 0, -0.06089139, 0, 5, 0, 0.06089139, 0, 5.999691, -25.248482, 13.682692, -50.30783)
+
+[node name="rock_spires_01_513" parent="." unique_id=1522739587 instance=ExtResource("23_hqbyw")]
+transform = Transform3D(0.6121545, 0, -2.9368806, 0, 3, 0, 2.9368806, 0, 0.6121545, -19.659813, 14.169772, -49.528893)
+
+[node name="Shelf Lighting" parent="." unique_id=389793144 instance=ExtResource("ShelfLighting")]
+
+[node name="biolume_deepblue_01_512" parent="." unique_id=857441928 instance=ExtResource("19_xqx2p")]
+transform = Transform3D(1.6550722, 0.15820955, 1.8670044, 0.49671707, 2.3648963, -0.6407332, -1.8066566, 0.7951328, 1.5341959, -26.235786, 14.407064, -49.584507)
+
+[node name="Ambient Sounds" parent="." unique_id=319216154 instance=ExtResource("AmbientSounds")]
+
+[node name="mushroom_azure_gill" parent="." unique_id=933253483 instance=ExtResource("71_pk385")]
+transform = Transform3D(1.9917183, -0.16560383, 0.07505813, 0.17593452, 1.9637278, -0.33588782, -0.045884725, 0.34109962, 1.9701638, -21.725475, 13.691481, -49.50161)
+
+[node name="mushroom_bed_512" parent="." unique_id=1728787907 groups=["planter"] instance=ExtResource("72_6qjxo")]
+transform = Transform3D(2.3810444, 0.15050153, -0.0048744134, -0.29913047, 1.1849918, 0.23172925, 0.03387646, -0.11464575, 2.3887815, 37.217167, 10.708985, -35.198227)
+
+[node name="mushroom_interactive_bed_512" parent="." unique_id=895996680 groups=["planter"] instance=ExtResource("72_6qjxo")]
+transform = Transform3D(2.588301, 0.12318636, 0, -0.24635346, 1.2940494, 0.032499984, 0.0030796572, -0.016176872, 2.599797, 35.785366, 10.712082, -37.69102)
+
+[node name="mushroom_bed_interactive_02" parent="." unique_id=60466003 groups=["planter"] instance=ExtResource("72_hvxlw")]
+transform = Transform3D(2.635799, 0.30018738, -0.0005838091, -0.4001502, 1.9773414, -0.0038455646, -7.759081e-11, 0.0029179503, 2.6659973, 34.381386, 10.6445465, -42.732296)
