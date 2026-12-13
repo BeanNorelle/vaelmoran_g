@@ -2,84 +2,58 @@
 extends Node3D
 class_name VaelmoraWildCremini
 
-# A patch of wild Cremini: a few brown caps on pale stems, grown from a seed so
-# every patch differs. The survival loop harvests a patch (one Cremini per cap)
-# and regrows it; `caps_left` shows that many caps.
-#
-# The caps are real child nodes saved in the scene, not made at runtime, so
-# anything that walks the level's meshes on _ready (the interactable rim
-# highlight) finds them. Press "Rebuild" in the inspector, or call build(),
-# after changing the count, seed or spread.
+# A patch of wild Cremini: one cluster model (wild_cremini_large_01 or
+# wild_cremini_small_01) as a child, plus how many Cremini it yields when full.
+# The survival loop picks a patch and regrows it a cap at a time through
+# `caps_left`: a picked patch is bare, and the cluster pushes back up, small at
+# first, reaching full size when every cap has returned.
 
-const CAP_MESH := preload("res://terrain/shelf/cremini_cap.tres")
-const STEM_MESH := preload("res://terrain/shelf/cremini_stem.tres")
-
+## Cremini a full patch yields.
 @export_range(1, 12) var caps := 4
-@export var growth_seed := 1
-## How far caps spread from the patch centre, in metres.
-@export_range(0.1, 2.0, 0.05) var spread := 0.45
-@export var rebuild := false:
-	set(value):
-		if value and is_inside_tree():
-			build()
+## A faint warm glow, so the caps read in the dark the way the Bio-Lume does,
+## but in their own colour. Applied to copies of the model's materials at
+## runtime, so the imported model stays untouched.
+@export_range(0.0, 2.0, 0.05) var glow := 0.55
+## Caps currently grown; -1 means full (the editor's view).
 @export var caps_left := -1:
 	set(value):
 		caps_left = value
 		if is_node_ready():
 			_show()
 
+var _full_scale := {}
+
 
 func _ready() -> void:
+	for child in get_children():
+		if child is Node3D:
+			_full_scale[child] = (child as Node3D).scale
+	# Runtime only, so the editor never saves the copies into the scene.
+	if glow > 0.0 and not Engine.is_editor_hint():
+		for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var source := mesh.get_active_material(i) as StandardMaterial3D
+				if source == null:
+					continue
+				var warm := source.duplicate() as StandardMaterial3D
+				warm.emission_enabled = true
+				warm.emission = Color(0.85, 0.55, 0.32)
+				warm.emission_texture = source.albedo_texture
+				warm.emission_energy_multiplier = glow
+				mesh.set_surface_override_material(i, warm)
 	_show()
 
 
-func build() -> void:
-	for child in get_children():
-		if child.name.begins_with("Cap"):
-			remove_child(child)
-			child.free()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = growth_seed
-	var owner_node := owner if owner != null else self
-	for i in caps:
-		var cap := Node3D.new()
-		cap.name = "Cap%d" % (i + 1)
-		var angle := rng.randf() * TAU
-		var reach := spread * sqrt(rng.randf())
-		var size := rng.randf_range(0.65, 1.15) * (1.15 if i == 0 else 1.0)
-		var stem_height := rng.randf_range(0.12, 0.2) * size
-		cap.position = Vector3(cos(angle) * reach, 0.0, sin(angle) * reach)
-		# Caps lean out from the cluster, as they push for room.
-		cap.rotation = Vector3(rng.randf_range(-0.22, 0.22), rng.randf() * TAU, rng.randf_range(-0.22, 0.22))
-		add_child(cap)
-		cap.owner = owner_node
-		var stem := MeshInstance3D.new()
-		stem.name = "Stem"
-		stem.mesh = STEM_MESH
-		stem.scale = Vector3(size, stem_height / 0.1, size)
-		stem.position.y = stem_height * 0.5
-		cap.add_child(stem)
-		stem.owner = owner_node
-		var top := MeshInstance3D.new()
-		top.name = "Top"
-		top.mesh = CAP_MESH
-		top.scale = Vector3(size, size * rng.randf_range(0.8, 1.0), size)
-		top.position.y = stem_height
-		cap.add_child(top)
-		top.owner = owner_node
+func cap_count() -> int:
+	return caps
 
 
 func _show() -> void:
-	var n := 0
-	for child in get_children():
-		if child.name.begins_with("Cap"):
-			(child as Node3D).visible = caps_left < 0 or n < caps_left
-			n += 1
-
-
-func cap_count() -> int:
-	var n := 0
-	for child in get_children():
-		if child.name.begins_with("Cap"):
-			n += 1
-	return n
+	# Never resize in the editor: the scale would be saved into the scene.
+	if Engine.is_editor_hint():
+		return
+	var grown := 1.0 if caps_left < 0 else clampf(float(caps_left) / caps, 0.0, 1.0)
+	for child in _full_scale:
+		var node := child as Node3D
+		node.visible = grown > 0.0
+		node.scale = _full_scale[child] * lerpf(0.45, 1.0, grown)

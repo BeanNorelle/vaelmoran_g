@@ -16,31 +16,41 @@ extends SceneTree
 #             light (blue_refuge group: the night swarm keeps out of its reach
 #             and the walker counts as sheltered). Jagged rock spires and cliff
 #             slabs on the shoulders, and a larger pair as a gate at the top.
-#   Zone C    the fallen stalk with its broken, softly glowing cap (a refuge
-#             light, and the landmark that shows over the rim), six wild
-#             Cremini patches (group wild_cremini), puffballs, a spiky
-#             mushroom, mint sprouts and mycelium mats, and a powder_clear
-#             marker so the spore powder stays thin in the clearing.
+#   Zone C    the fallen fungal trunk lying across the clearing, its flared end
+#             on the ravine-side rim beside a lantern-bulb cluster that carries
+#             the clearing's refuge light; six wild Cremini patches (group
+#             wild_cremini) of large and small clusters; threadcaps, azure
+#             gills, hollow blooms and stonebrackets; mint sprouts and mycelium
+#             mats; and a powder_clear marker so the spore powder stays thin.
+#             Stonebrackets and blooms also grow at the foot of trail rocks.
 
 const Layout := preload("res://tools/level/mycelial_shelf_layout.gd")
-const Stalk := preload("res://terrain/shelf/fallen_stalk.gd")
 const WildCremini := preload("res://terrain/shelf/wild_cremini.gd")
 const OUT := "res://terrain/shelf/mycelial_shelf.tscn"
-const STALK_MESH := "res://terrain/shelf/fallen_stalk_mesh.res"
 
 const PURPLE := preload("res://terrain/mushrooms/biolume_purple_01_512.glb")
 const PURPLE_SMALL := preload("res://terrain/mushrooms/biolume_purple_02_512.glb")
 const MINT := preload("res://terrain/mushrooms/biolume_mint_01_512.glb")
 const SPIRES := preload("res://terrain/mushrooms/rock_spires_01_512.glb")
 const CLIFF := preload("res://terrain/mushrooms/cliff_face_01_512.glb")
-const PUFF := preload("res://terrain/mushrooms/puff_mushroom_02_512.glb")
-const SPIKY := preload("res://spiky mushroom 3d model.glb")
 const MAT_A := preload("res://terrain/fungal_network_01_512.glb")
 const MAT_B := preload("res://terrain/fungal_network_02_512.glb")
+const TRUNK := preload("res://terrain/mushrooms/fallen_fungal_trunk_01.glb")
+const CREMINI_LARGE := preload("res://terrain/mushrooms/wild_cremini_large_01.glb")
+const CREMINI_SMALL := preload("res://terrain/mushrooms/wild_cremini_small_01.glb")
+const LANTERN_BULB := preload("res://terrain/mushrooms/mushroom_lantern_bulb_mushroom.glb")
+const THREADCAP := preload("res://terrain/mushrooms/mushroom_wild_threadcap_mushroom_01.glb")
+const AZURE_GILL := preload("res://terrain/mushrooms/mushroom_azure_gill.glb")
+const HOLLOW_BLOOM := preload("res://terrain/mushrooms/mushroom_hollow_bloom.glb")
+const STONEBRACKET := preload("res://terrain/mushrooms/mushroom_stonebracket.glb")
+const STONEBRACKET_PALE := preload("res://terrain/mushrooms/mushroom_stonebracket_01.glb")
 
 const REFUGE_COLOR := Color(0.62, 0.48, 1.0)
-const STALK_A := Vector2(-19.6, -46.6)  # torn base, by the north wall
-const STALK_B := Vector2(-27.0, -41.8)  # broken top, on the ravine-side rim
+const TRUNK_A := Vector2(-19.6, -46.6)  # broken end, by the north wall
+const TRUNK_B := Vector2(-27.0, -41.8)  # flared end, on the ravine-side rim
+## The trunk model is 1 m long along +X with its flare at +X. It lies with the
+## flare at TRUNK_B; at this size the flare stays a stump, not a boulder.
+const TRUNK_SCALE := 6.6
 
 var _frames := 0
 var _basin: Node
@@ -165,9 +175,27 @@ func _trail() -> void:
 		var size: float = spec[2]
 		var shape := Vector3(size, size * (0.9 if spec[3] == "cliff" else rng.randf_range(1.0, 1.35)), size * (0.45 if spec[3] == "cliff" else 1.0))
 		_prop(kind, ("Gate Spire %d" if gate else "Trail Rock %d") % (i + 1), spot, yaw, shape, 0.35, trail)
+		# Bracket fungi and blooms at the foot of some rocks, on the trail side.
+		if i in [0, 3, 6, 8, 9]:
+			var foot: Vector2 = spot - side.normalized() * (1.6 if gate else 1.3)
+			var fungus: PackedScene = HOLLOW_BLOOM if i == 9 else (STONEBRACKET_PALE if i % 2 == 0 else STONEBRACKET)
+			_prop(fungus, "Rock Fungi %d" % (i + 1), foot, yaw + 180.0, 0.9 if gate else 0.75, 0.04, trail)
+	# Azure gills where the trail nears the top, opposite the Bio-Lume.
+	for spec: Array in [[33.0, 1, 0.9], [37.0, -1, 0.8]]:
+		var at: Array = Layout.along_trail(spec[0])
+		var dir: Vector2 = at[1]
+		var spot: Vector2 = at[0] + Vector2(dir.y, -dir.x) * float(spec[1]) * 3.5
+		_prop(AZURE_GILL, "Trail Azure Gill %d" % roundi(spec[0]), spot, rng.randf() * 360.0, spec[2], 0.04, trail)
 
 
 # --------------------------------------------------------------------- Zone C
+
+## A point beside the trunk: `u` metres from its broken end toward the flare,
+## `v` metres to its north-west side (negative: south-east).
+func _by_trunk(u: float, v: float) -> Vector2:
+	var d := (TRUNK_B - TRUNK_A).normalized()
+	return TRUNK_A + d * u + Vector2(d.y, -d.x) * v
+
 
 func _clearing() -> void:
 	var clearing := _add(Node3D.new()) as Node3D
@@ -181,126 +209,117 @@ func _clearing() -> void:
 	clear.set_meta("radius", 9.0)
 	clear.set_meta("strength", 0.85)
 	clear.global_position = Vector3(c.x, _ground(c), c.y)
-	_stalk(clearing)
-	# Wild Cremini patches on both sides of the stalk.
+	_trunk(clearing)
+	# Wild Cremini patches on both sides of the trunk: [u, v, large].
 	var patches := [
-		[Vector2(-20.5, -43.4), 5, 11], [Vector2(-23.5, -41.2), 4, 12], [Vector2(-26.0, -39.9), 3, 13],
-		[Vector2(-25.5, -46.0), 4, 14], [Vector2(-22.5, -47.6), 5, 15], [Vector2(-27.5, -44.2), 3, 16],
+		[1.6, 2.3, true], [3.9, 2.6, false], [5.9, 2.4, false],
+		[2.4, -2.5, true], [4.4, -2.7, true], [6.0, -2.3, false],
 	]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
 	for i in patches.size():
 		var spec: Array = patches[i]
-		var p: Vector2 = spec[0]
+		var p := _by_trunk(spec[0], spec[1])
+		var large: bool = spec[2]
 		var patch := Node3D.new()
 		patch.set_script(WildCremini)
 		patch.name = "Wild Cremini %d" % (i + 1)
 		_add(patch, clearing)
 		patch.add_to_group(&"wild_cremini", true)
 		patch.add_to_group(&"resource_pickup", true)
-		patch.set("caps", spec[1])
-		patch.set("growth_seed", spec[2])
-		patch.set("spread", 0.35 + 0.08 * float(spec[1]))
+		patch.set("caps", 5 if large else 3)
 		patch.global_position = Vector3(p.x, _ground(p) - 0.02, p.y)
-		patch.call("build")
+		var cluster := (CREMINI_LARGE if large else CREMINI_SMALL).instantiate() as Node3D
+		cluster.name = "Cluster"
+		_add(cluster, patch)
+		cluster.rotation.y = rng.randf() * TAU
+		cluster.scale = Vector3.ONE * (0.9 if large else 0.8)
 	# Secondary fungi and decomposing matter.
-	_prop(PUFF, "Rim Puffball", Vector2(-19.6, -48.4), 40.0, 0.9, 0.1, clearing)
-	_prop(PUFF, "Small Puffball", Vector2(-26.6, -47.9), 200.0, 0.55, 0.06, clearing)
-	_prop(SPIKY, "Spiky Cluster", Vector2(-19.4, -39.6), 120.0, 1.1, 0.08, clearing)
+	_prop(THREADCAP, "Threadcaps North", Vector2(-24.6, -49.4), 20.0, 1.5, 0.05, clearing)
+	_prop(THREADCAP, "Threadcaps Wall", Vector2(-18.9, -48.4), 210.0, 1.1, 0.05, clearing)
+	_prop(AZURE_GILL, "Azure Gills West", Vector2(-28.9, -46.3), 120.0, 1.3, 0.05, clearing)
+	_prop(AZURE_GILL, "Azure Gills South", Vector2(-21.0, -39.4), 300.0, 1.0, 0.05, clearing)
+	_prop(HOLLOW_BLOOM, "Bloom At The Break", _by_trunk(-0.7, 0.9), 75.0, 1.2, 0.05, clearing)
+	_prop(HOLLOW_BLOOM, "Bloom On The Rot", _by_trunk(5.0, -1.3), 160.0, 0.8, 0.05, clearing)
+	_prop(STONEBRACKET_PALE, "Brackets On The Trunk", _by_trunk(1.4, -1.1), 250.0, 0.9, 0.05, clearing)
 	_prop(MINT, "Rim Sprouts North", Vector2(-23.8, -49.6), 10.0, 0.6, 0.03, clearing)
-	_prop(MINT, "Rim Sprouts West", Vector2(-29.0, -45.6), 250.0, 0.5, 0.03, clearing)
+	_prop(MINT, "Rim Sprouts West", Vector2(-29.0, -44.6), 250.0, 0.5, 0.03, clearing)
 	_prop(MAT_A, "Mycelium Mat Base", Vector2(-20.8, -45.6), 30.0, Vector3(5.0, 3.0, 5.0), 0.02, clearing)
 	_prop(MAT_B, "Mycelium Mat Floor", Vector2(-24.6, -42.6), 160.0, Vector3(4.2, 3.0, 4.2), 0.02, clearing)
 	_prop(MAT_A, "Mycelium Mat Rot", Vector2(-27.4, -41.0), 280.0, Vector3(3.4, 3.0, 3.4), 0.02, clearing)
+	# The landmark: lantern-bulb caps glowing at the trunk's flared end, a refuge.
+	var bulbs := _prop(LANTERN_BULB, "Lantern Bulbs", _by_trunk(9.7, 0.4), 30.0, 1.4, 0.05, clearing)
+	_refuge("Bulb Light", bulbs.global_position + Vector3(0, 1.5, 0), 2.6, 6.0, Color(0.5, 0.74, 1.0), clearing)
 
 
-func _stalk(parent: Node3D) -> void:
-	var length := STALK_A.distance_to(STALK_B)
-	var base_r := 0.62
-	var top_r := 0.46
-	var bow := 0.55
-	var mesh := Stalk.make_mesh(length, base_r, top_r, bow, 9)
-	var mat := StandardMaterial3D.new()
-	mat.resource_name = "Fallen stalk"
-	mat.vertex_color_use_as_albedo = true
-	mat.roughness = 0.82
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.emission_enabled = true
-	mat.emission = Color(0.36, 0.42, 0.38)
-	mat.emission_energy_multiplier = 0.22
-	mesh.surface_set_material(0, mat)
-	mesh.resource_name = "Fallen stalk"
-	ResourceSaver.save(mesh, STALK_MESH)
-	mesh = load(STALK_MESH)
-	var body := StaticBody3D.new()
-	body.name = "Fallen Stalk"
-	_add(body, parent)
-	var dir := (STALK_B - STALK_A).normalized()
-	var yaw := -dir.angle()
-	# Rest it on the ground: the base sits lower in its torn hollow, the top
-	# end lies on the higher rim.
-	var ya := _ground(STALK_A) + base_r * 0.55
-	var yb := _ground(STALK_B) + top_r * 0.6
+func _trunk(parent: Node3D) -> void:
+	var dir := (TRUNK_B - TRUNK_A).normalized()
+	var length := TRUNK_SCALE
+	var mid := TRUNK_B - dir * (length * 0.5)
+	var ya := _ground(TRUNK_B - dir * length)
+	var yb := _ground(TRUNK_B)
 	var pitch := atan2(yb - ya, length)
-	body.transform = Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, -pitch), Vector3(STALK_A.x, ya, STALK_A.y))
-	var view := MeshInstance3D.new()
-	view.name = "Stalk"
-	view.mesh = mesh
-	_add(view, body)
-	var k := 0
-	for item: Array in Stalk.collision(length, base_r, top_r, bow):
-		var shape := CollisionShape3D.new()
-		shape.name = "Hull %d" % (k + 1)
-		shape.shape = item[0]
-		shape.transform = item[1]
-		_add(shape, body)
-		k += 1
-	# The broken cap lies tipped against the ravine-side rim, gills up and
-	# glowing: the landmark that shows over the rim from the trail.
-	var cap := Node3D.new()
-	cap.name = "Broken Cap"
-	_add(cap, body)
-	# Upturned: dome down in the dirt, gills facing up and out over the ravine.
-	cap.position = Vector3(length + 1.2, 0.55, bow * 0.2)
-	cap.rotation = Vector3(deg_to_rad(10.0), 0.0, deg_to_rad(158.0))
-	var dome := MeshInstance3D.new()
-	dome.name = "Dome"
-	var dome_mesh := SphereMesh.new()
-	dome_mesh.radius = 1.9
-	dome_mesh.height = 1.0
-	dome_mesh.is_hemisphere = true
-	dome_mesh.radial_segments = 32
-	dome_mesh.rings = 8
-	var dome_mat := StandardMaterial3D.new()
-	dome_mat.albedo_color = Color(0.74, 0.76, 0.68)
-	dome_mat.roughness = 0.8
-	dome_mat.emission_enabled = true
-	dome_mat.emission = Color(0.36, 0.42, 0.38)
-	dome_mat.emission_energy_multiplier = 0.22
-	dome_mesh.material = dome_mat
-	dome.mesh = dome_mesh
-	_add(dome, cap)
-	var gills := MeshInstance3D.new()
-	gills.name = "Glowing Gills"
-	var gill_mesh := CylinderMesh.new()
-	gill_mesh.top_radius = 1.8
-	gill_mesh.bottom_radius = 0.5
-	gill_mesh.height = 0.32
-	gill_mesh.radial_segments = 32
-	var gill_mat := StandardMaterial3D.new()
-	gill_mat.albedo_color = Color(0.62, 0.86, 0.9)
-	gill_mat.emission_enabled = true
-	gill_mat.emission = Color(0.5, 0.86, 0.95)
-	gill_mat.emission_energy_multiplier = 1.6
-	gill_mesh.material = gill_mat
-	gills.mesh = gill_mesh
-	gills.position.y = 0.02
-	_add(gills, cap)
-	var cap_shape := CollisionShape3D.new()
-	cap_shape.name = "Cap Hull"
-	var cyl := CylinderShape3D.new()
-	cyl.radius = 1.85
-	cyl.height = 0.9
-	cap_shape.shape = cyl
-	cap_shape.position.y = 0.3
-	_add(cap_shape, cap)
-	# The gills' light makes the clearing a refuge too.
-	_refuge("Gill Light", cap.global_position + Vector3(0, 1.2, 0), 2.4, 6.0, Color(0.55, 0.84, 0.95), parent)
+	var body := StaticBody3D.new()
+	body.name = "Fallen Fungal Trunk"
+	_add(body, parent)
+	body.transform = Transform3D(Basis(Vector3.UP, -dir.angle()) * Basis(Vector3.FORWARD, -pitch),
+		Vector3(mid.x, (ya + yb) * 0.5 - 0.12 * TRUNK_SCALE * 0.41, mid.y))
+	var model := TRUNK.instantiate() as Node3D
+	model.name = "Trunk"
+	_add(model, body)
+	model.scale = Vector3.ONE * TRUNK_SCALE
+	# Collision: convex slices fitted to the model, so you walk round the trunk
+	# and can't walk through the flare. Built from the mesh, kept unscaled on
+	# the body (physics dislikes scaled shapes).
+	var points: Array[Vector3] = []
+	for mesh_node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := mesh_node as MeshInstance3D
+		var to_body := model.transform * _local_to(model, mi)
+		for i in mi.mesh.get_surface_count():
+			for v: Vector3 in mi.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+				points.append(to_body * v)
+	var slices := 6
+	var half := 0.5 * TRUNK_SCALE
+	var dirs := _directions(40)
+	for k in slices:
+		var lo := -half + 2.0 * half * k / slices - 0.15
+		var hi := -half + 2.0 * half * (k + 1) / slices + 0.15
+		var best := {}
+		for p in points:
+			if p.x < lo or p.x > hi:
+				continue
+			for j in dirs.size():
+				var reach: float = p.dot(dirs[j])
+				if not best.has(j) or reach > best[j][0]:
+					best[j] = [reach, p]
+		if best.size() < 8:
+			continue
+		var hull := PackedVector3Array()
+		for j in best:
+			hull.append(best[j][1])
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = hull
+		var col := CollisionShape3D.new()
+		col.name = "Hull %d" % (k + 1)
+		col.shape = shape
+		_add(col, body)
+	print("BUILD: trunk %.1f m long, %d mesh points, %d collision slices" % [TRUNK_SCALE, points.size(), slices])
+
+
+func _local_to(top: Node3D, node: Node3D) -> Transform3D:
+	var t := Transform3D.IDENTITY
+	var n: Node = node
+	while n != top and n is Node3D:
+		t = (n as Node3D).transform * t
+		n = n.get_parent()
+	return t
+
+
+func _directions(count: int) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var golden := PI * (3.0 - sqrt(5.0))
+	for i in count:
+		var y := 1.0 - 2.0 * (i + 0.5) / count
+		var r := sqrt(1.0 - y * y)
+		out.append(Vector3(cos(golden * i) * r, y, sin(golden * i) * r))
+	return out
