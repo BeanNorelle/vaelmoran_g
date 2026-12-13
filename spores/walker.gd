@@ -65,6 +65,10 @@ const IDLE := &"idle"
 const WALK := &"walk"
 const LOOK_AROUND := &"looking side to side"
 var idle_seconds := 0.
+## Seconds left in a halt: she ignores movement input and turns to face
+## `halt_facing`, e.g. stopping short at her first sight of a swarm.
+var halt_time := 0.
+var halt_facing := Vector3.ZERO
 const JOG := &"relaxed_run"
 # Gait timing, so switching between walk and run keeps the feet in step:
 # strides per clip, and where in a stride (0..1) the left foot leads furthest.
@@ -285,6 +289,12 @@ func _physics_process(delta:float) -> void:
 	var input:=Input.get_vector("ui_left","ui_right","ui_up","ui_down")
 	input+=Vector2(int(Input.is_physical_key_pressed(KEY_D))-int(Input.is_physical_key_pressed(KEY_A)),int(Input.is_physical_key_pressed(KEY_S))-int(Input.is_physical_key_pressed(KEY_W)))
 	input=input.limit_length(1.)
+	if halt_time>0.:
+		halt_time-=delta
+		input=Vector2.ZERO
+		var look:=Vector2(halt_facing.x-global_position.x,halt_facing.z-global_position.z)
+		if look.length()>.1:
+			figure.rotation.y=lerp_angle(figure.rotation.y,atan2(-look.x,-look.y),1.-exp(-6.*delta))
 	var forward:Vector3=-camera.global_basis.z
 	forward.y=0.
 	var direction:Vector3=camera.global_basis.x*input.x-forward.normalized()*input.y
@@ -330,7 +340,8 @@ func _physics_process(delta:float) -> void:
 	stirring=(2. if running else 1.) if moving else 0.
 	if moving:
 		var heading:=travel.normalized()
-		figure.rotation.y=lerp_angle(figure.rotation.y,atan2(-heading.x,-heading.y),smooth)
+		if halt_time<=0.:
+			figure.rotation.y=lerp_angle(figure.rotation.y,atan2(-heading.x,-heading.y),smooth)
 
 
 		foot_distance+=meters
@@ -401,6 +412,12 @@ func puff(at:Vector3,depth:float,running:bool) -> void:
 	cloud.global_position=at
 	cloud.finished.connect(cloud.queue_free)
 	cloud.restart()
+
+## Stops her where she stands for `seconds`, turning her toward `facing`. She
+## slows to a stop at her normal deceleration rather than freezing mid-stride.
+func halt(seconds:float, facing:Vector3) -> void:
+	halt_time=maxf(halt_time,seconds)
+	halt_facing=facing
 
 func make_step_bus() -> StringName:
 	if AudioServer.get_bus_index(STEP_BUS) < 0:

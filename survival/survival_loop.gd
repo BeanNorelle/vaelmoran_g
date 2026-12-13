@@ -43,6 +43,10 @@ const SWARM_SIGHTED_CUES := [
 ## Flat distance to a swarm's pile at which she notices it (about where the
 ## fog lets you see the swarm).
 const SWARM_SIGHT_DISTANCE := 8.0
+## On sighting it she stops short and faces the swarm; the line comes after a
+## beat, and she can move again partway into it.
+const SWARM_SIGHTED_BEAT := 0.7
+const SWARM_SIGHTED_HALT := 1.7
 ## The recording is ~6 dB quieter than her first words; this levels them.
 const SWARM_SIGHTED_GAIN_DB := 5.0
 ## Her screams while a swarm stings her. One recording holds four takes;
@@ -239,6 +243,11 @@ func _check_swarm_sighted() -> void:
 		var home := swarm.global_position + swarm._home
 		if Vector2(walker.global_position.x - home.x, walker.global_position.z - home.z).length() < SWARM_SIGHT_DISTANCE:
 			_swarm_line_played = true
+			# Hold other lines off through the pause before she speaks.
+			_speaking = true
+			if walker.has_method("halt"):
+				walker.halt(SWARM_SIGHTED_HALT, home)
+			await get_tree().create_timer(SWARM_SIGHTED_BEAT).timeout
 			_speak(SWARM_SIGHTED, SWARM_SIGHTED_CUES, SWARM_SIGHTED_GAIN_DB, SWARM_SIGHTED_END)
 			return
 
