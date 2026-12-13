@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://cim7v8r1p48ty" path="res://terrain/mushrooms/guano_mound_02_512.glb" id="15_y1gej"]
 [ext_resource type="PackedScene" uid="uid://b5yllwiv0d775" path="res://terrain/mushrooms/mushroom_bed_1.glb" id="16_mjclu"]
 [ext_resource type="PackedScene" uid="uid://pw07afrxoq6f" path="res://terrain/mushrooms/guano_mound_01_512.glb" id="16_rj27j"]
-[ext_resource type="PackedScene" uid="uid://cuygar7e5508a" path="res://terrain/mushrooms/mushroom lantern 3d model.glb" id="17_052l2"]
+[ext_resource type="PackedScene" uid="uid://bcxo1dfcyeb8h" path="res://terrain/mushrooms/mushroom_lantern_512.glb" id="17_052l2"]
 [ext_resource type="PackedScene" uid="uid://3ur4v0kh03bg" path="res://terrain/mushrooms/biolume_mint_01_512.glb" id="17_m4yah"]
 [ext_resource type="PackedScene" uid="uid://b6iw1k2h2t1k8" path="res://terrain/fungal_network_01_512.glb" id="18_ef6p0"]
 [ext_resource type="PackedScene" uid="uid://bbq5noo2x4vpt" path="res://terrain/mushrooms/carapace_dwelling_02.glb" id="19_052l2"]
