@@ -12,6 +12,12 @@ enum Preset { CLEAR_CAVERN, STANDARD_CAVERN, DENSE_SPORE_FIELD, ABYSSAL_DARKNESS
 @export var ambient_light_color := Color("#414C50")
 @export_range(0.0, 1.0, 0.01) var directional_light_energy := 0.12
 @export_range(0.0, 0.5, 0.01) var bloom_intensity := 0.12
+## Overall brightness, through a filmic curve: it lifts the ground and shadows
+## while easing the glows, fire and lamps into their highlights instead of
+## clipping them, so the cave gets lighter without going flat or pastel. Past
+## ~1.6 the dwelling's colours start to wash out.
+@export_range(0.5, 3.0, 0.01) var exposure := 1.45
+@export_range(1.0, 16.0, 0.1) var white_point := 6.0
 
 @export_group("Player visibility")
 @export var fog_color := Color("#202830")
@@ -42,6 +48,9 @@ func apply_settings() -> void:
 	environment.glow_enabled = bloom_intensity > 0.0
 	environment.glow_intensity = bloom_intensity
 	environment.glow_strength = bloom_intensity
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = exposure
+	environment.tonemap_white = white_point
 	cavern_light.light_energy = directional_light_energy * illumination
 	material.set_shader_parameter("basalt", fog_color)
 	material.set_shader_parameter("abyss", environment.background_color)
