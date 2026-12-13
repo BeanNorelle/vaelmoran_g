@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wjcauoo0hyku"
-path="res://.godot/imported/vaelmoran_female_167_ffa2ffaa-209c-46fa-9993-1ec0894d5474_rm.jpg-660000bd5b39bd1fb7db3f871ea2dc63.ctex"
+uid="uid://blq7ywxjfe8ap"
+path="res://.godot/imported/vaelmoran_female_168_3da54b7f-366c-4762-98ea-6e7c8e05ace3_rm.jpg-16c97546a473da282e13979870ad0546.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "08e6503b6d7ac745ab14e858e2f9f7cc"
+"md5": "416bde1687cf76f930dc2a5c790287e0"
 }
 
 [deps]
 
-source_file="res://characters/vaelmoran_female_167_ffa2ffaa-209c-46fa-9993-1ec0894d5474_rm.jpg"
-dest_files=["res://.godot/imported/vaelmoran_female_167_ffa2ffaa-209c-46fa-9993-1ec0894d5474_rm.jpg-660000bd5b39bd1fb7db3f871ea2dc63.ctex"]
+source_file="res://characters/vaelmoran_female_168_3da54b7f-366c-4762-98ea-6e7c8e05ace3_rm.jpg"
+dest_files=["res://.godot/imported/vaelmoran_female_168_3da54b7f-366c-4762-98ea-6e7c8e05ace3_rm.jpg-16c97546a473da282e13979870ad0546.ctex"]
 
 [params]
 

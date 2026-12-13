@@ -1,7 +1,7 @@
 extends RefCounted
 class_name VaelmoraOutfit
 
-# Dresses a Vaelmoran figure (vaelmoran_female_167.glb) from what is worn.
+# Dresses a Vaelmoran figure (vaelmoran_female_168.glb) from what is worn.
 #
 # The glb carries Blender custom properties as glTF extras, which Godot keeps
 # as the "extras" metadata on each MeshInstance3D:

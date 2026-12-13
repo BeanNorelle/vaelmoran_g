@@ -8,7 +8,7 @@ class_name VaelmoraItems
 #   covers                    - further gear slots a worn item takes up, e.g. a
 #                               long tunic worn on the body also fills the legs.
 #                               Whatever sits there goes back to the pack.
-#   model                     - garment mesh in vaelmoran_female_167.glb shown
+#   model                     - garment mesh in vaelmoran_female_168.glb shown
 #                               while it is worn (see VaelmoraOutfit)
 #   stack, weight             - max per slot, kilograms per unit
 #   supply_low                - if set, amber "low supply" when the total carried
@@ -76,7 +76,7 @@ const DEFS := {
 	},
 	# Guano carriers. Bare hands hold 2 kg; each carrier replaces that limit.
 	"small_guano_bag": {
-		"name": "Small Guano Bag", "category": "gear", "icon": "satchel", "slot": "satchel",
+		"name": "Small Guano Bag", "category": "gear", "icon": "satchel", "slot": "satchel", "model": "small_guano_bag",
 		"stack": 1, "weight": 0.3, "guano_capacity": 5.0,
 		"desc": "A fibre pouch sealed with resin. Holds 5 kg of guano.",
 	},
