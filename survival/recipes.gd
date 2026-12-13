@@ -15,6 +15,8 @@ const LIST := [
 		"why": "Carry 17 kg of guano."},
 	{"id": "expedition_pack", "needs": {"fungal_thread": 30, "chitin_shard": 8, "rock_flea_chitin": 4},
 		"why": "Carry 27 kg for the deep nesting chambers."},
+	{"id": "spore_filter", "needs": {"fungal_thread": 6, "chitin_shard": 1},
+		"why": "Breathe through spore drifts: keeps out half the spores. Clogs as it works."},
 	{"id": "swarm_veil", "needs": {"fungal_thread": 12, "chitin_shard": 3},
 		"why": "Swarm stings do 40% less damage. Replaces the hood."},
 	{"id": "hooded_cloak", "needs": {"fungal_thread": 16, "chitin_shard": 1},

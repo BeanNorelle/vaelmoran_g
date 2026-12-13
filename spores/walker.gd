@@ -35,6 +35,10 @@ var view_offset:Vector3
 var overview := false
 var stamina := 100.
 var sinking_depth := 0.
+## Loose spore powder at her feet (m) and how hard she is stirring it
+## (0 still, 1 walking, 2 running); Survival turns these into spores breathed.
+var powder_depth := 0.
+var stirring := 0.
 var speed_factor := 1.
 var foot_distance := 0.
 var alternate := false
@@ -296,6 +300,7 @@ func _physics_process(delta:float) -> void:
 		collider.shape.height=1.8+figure.position.y
 		collider.position.y=collider.shape.height*.5
 	sinking_depth=maxf(0.,loose-figure.position.y)
+	powder_depth=loose
 	speed_factor=lerpf(speed_factor,movement_factor(loose),smooth)
 	if stamina<1.: exhausted=true
 	if stamina>15.: exhausted=false
@@ -312,6 +317,7 @@ func _physics_process(delta:float) -> void:
 	var travel:=Vector2(position.x-previous.x,position.z-previous.z)
 	var meters:=travel.length()
 	var moving:=is_on_floor() and meters>.001
+	stirring=(2. if running else 1.) if moving else 0.
 	if moving:
 		var heading:=travel.normalized()
 		figure.rotation.y=lerp_angle(figure.rotation.y,atan2(-heading.x,-heading.y),smooth)

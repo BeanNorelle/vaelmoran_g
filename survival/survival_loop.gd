@@ -399,6 +399,7 @@ func _process(delta: float) -> void:
 	_check_stung(delta)
 	var h: Variant = _first("hearth")
 	survival.at_dwelling = walker.call("in_dwelling") or (h != null and _flat_distance(h.node) < dwelling_radius)
+	survival.breathe(walker.get("powder_depth"), walker.get("stirring"), delta)
 	_focus = _nearest()
 	_gather_block = maxf(0.0, _gather_block - delta)
 	if not _focus.is_empty() and _focus.kind == "deposit" and Input.is_physical_key_pressed(KEY_E) and _gather_block <= 0.0:

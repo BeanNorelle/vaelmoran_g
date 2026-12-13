@@ -183,6 +183,12 @@ const DEFS := {
 	},
 }
 
+# Worn stats that do something in the Ash Basin, in the order the kit panel
+# lists them (see survival.gd for the numbers). Stats not listed here are
+# shown on the item only, with STAT_NOTE saying why they do nothing yet.
+const LIVE_STATS := ["Warmth", "Filtration", "Protection", "Swarm ward"]
+const STAT_NOTE := {"Climbing": "for routes beyond the basin"}
+
 # Gear slots and what fits each. "belt" items can sit in either belt slot.
 const GEAR_SLOTS := ["head", "mask", "torso", "hands", "outer", "legs", "feet", "satchel", "lantern", "tool", "belt_a", "belt_b"]
 const SLOT_LABEL := {

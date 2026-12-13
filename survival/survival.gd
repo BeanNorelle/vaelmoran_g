@@ -65,7 +65,39 @@ const PACE_AGITATION_PER_KG := [7.0, 20.0, 55.0]
 ## Richer roosts guard harder: agitation multiplier by deposit quality.
 const QUALITY_SENSITIVITY := {"depleted": 0.7, "common": 1.0, "rich": 1.3, "pristine": 1.6}
 ## Worn "Swarm ward" is percent damage taken off swarm stings, capped here.
+## Each point of "Protection" adds PROTECTION_PER_POINT percent under the same cap.
 const MAX_SWARM_WARD := 60.0
+const PROTECTION_PER_POINT := 4.0
+## Worn gear counts in full when new and at half when worn out.
+const WORN_OUT_STAT := 0.5
+
+## Spores. Wading through loose spore powder deeper than SPORE_FROM stirs it
+## up and she breathes it in: SPORE_INTAKE_PER_S percent a second walking for
+## every SPORE_DEPTH_REF of powder above that, up to SPORE_DEPTH_CAP times
+## (deep drifts, 35 cm+, are 3%/s). Running doubles it, standing still is a
+## quarter, and footprints pack the powder down. Out of the drifts it clears,
+## fast at the dwelling. Past SPORE_HARM_AT percent it costs health, up to
+## SPORE_HP_PER_S at 100%. Measured on the basin: half the ground near the
+## dwelling has under 2 cm of powder; half the whole basin has over 25 cm.
+const SPORE_INTAKE_PER_S := 1.0
+const SPORE_FROM := 0.05
+const SPORE_DEPTH_REF := 0.10
+const SPORE_DEPTH_CAP := 3.0
+const SPORE_STILL := 0.25
+const SPORE_CLEAR_PER_S := 1.5
+const SPORE_CLEAR_DWELLING_PER_S := 10.0
+const SPORE_HARM_AT := 50.0
+const SPORE_HP_PER_S := 0.6
+## Filtration stops f / (f + FILTER_HALF) of the spores: 3 points stop half.
+## A worn filter clogs by FILTER_CLOG_PER_PCT condition per percent it stops.
+const FILTER_HALF := 3.0
+const FILTER_CLOG_PER_PCT := 0.0015
+
+## Cold. Away from the hearth's warmth her body burns food to stay warm:
+## satiety drains up to COLD_HUNGER faster, less with more Warmth worn, not at
+## all from WARMTH_FULL up.
+const COLD_HUNGER := 0.5
+const WARMTH_FULL := 8.0
 
 # ------------------------------------------------------------------- state
 var max_health := 100.0
@@ -74,6 +106,9 @@ var satiety := 80.0
 var tank_ml := 150.0
 var lantern := Lantern.NORMAL
 var at_dwelling := false
+## Spores breathed in, 0..100.
+var spores := 0.0
+var _spore_warned := 0
 var active := false
 var last_hurt_time := -100.0
 
@@ -93,7 +128,9 @@ func say(text: String, colour := P.MYCELIUM_WHITE) -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
-	satiety = maxf(0.0, satiety - SATIETY_DRAIN_PER_S * delta)
+	satiety = maxf(0.0, satiety - SATIETY_DRAIN_PER_S * (1.0 + cold_hunger()) * delta)
+	if spores > SPORE_HARM_AT:
+		damage(SPORE_HP_PER_S * (spores - SPORE_HARM_AT) / (100.0 - SPORE_HARM_AT) * delta, "spores")
 	if satiety <= 0.0:
 		damage(STARVING_HP_PER_S * delta, "hunger")
 	elif satiety >= FED_THRESHOLD and health < max_health:
@@ -134,6 +171,7 @@ func _collapse() -> void:
 			g.wear = maxf(0.0, g.wear - COLLAPSE_WEAR)
 	inv.changed.emit()
 	health = max_health * RESPAWN_HEALTH_PCT / 100.0
+	spores = 0.0
 	satiety = RESPAWN_SATIETY
 	tank_ml *= COLLAPSE_FUEL_KEPT
 	var what := "  Your gathered load lies where you fell." if not dropped.is_empty() else ""
@@ -141,15 +179,67 @@ func _collapse() -> void:
 	died.emit(dropped)
 
 
-## Fraction of swarm damage that worn gear stops (0..0.6). Worn-out gear
-## protects less.
-func swarm_ward() -> float:
-	var inv := inventory()
-	var pct := 0.0
-	for s in inv.gear.values():
+## A worn stat summed over gear, each item counting less as it wears out.
+func gear_stat(stat: String) -> float:
+	var total := 0.0
+	for s in inventory().gear.values():
 		if s != null:
-			pct += float(VaelmoraItems.def(s.id).get("stats", {}).get("Swarm ward", 0)) * lerpf(0.5, 1.0, s.wear)
+			total += float(VaelmoraItems.def(s.id).get("stats", {}).get(stat, 0)) * lerpf(WORN_OUT_STAT, 1.0, s.wear)
+	return total
+
+
+## Fraction of swarm damage that worn gear stops (0..0.6): Swarm ward plus
+## Protection. Worn-out gear protects less.
+func swarm_ward() -> float:
+	var pct := gear_stat("Swarm ward") + gear_stat("Protection") * PROTECTION_PER_POINT
 	return minf(pct, MAX_SWARM_WARD) / 100.0
+
+
+## Fraction of spores that worn gear keeps out (0..1).
+func filtration() -> float:
+	var f := gear_stat("Filtration")
+	return f / (f + FILTER_HALF)
+
+
+## Extra satiety drain from the cold, as a fraction (0 at the dwelling).
+func cold_hunger() -> float:
+	if at_dwelling:
+		return 0.0
+	return COLD_HUNGER * clampf(1.0 - gear_stat("Warmth") / WARMTH_FULL, 0.0, 1.0)
+
+
+## Breathing for one frame: `powder` m of loose spore powder at her feet,
+## `stirring` 0 still / 1 walking / 2 running.
+func breathe(powder: float, stirring: float, delta: float) -> void:
+	if not active:
+		return
+	var stir := maxf(stirring, SPORE_STILL)
+	var raw := SPORE_INTAKE_PER_S * minf(maxf(0.0, powder - SPORE_FROM) / SPORE_DEPTH_REF, SPORE_DEPTH_CAP) * stir * delta
+	if raw > 0.0:
+		var kept_out := raw * filtration()
+		spores = minf(100.0, spores + raw - kept_out)
+		_clog_filter(kept_out)
+	else:
+		spores = maxf(0.0, spores - (SPORE_CLEAR_DWELLING_PER_S if at_dwelling else SPORE_CLEAR_PER_S) * delta)
+	if spores >= 80.0 and _spore_warned < 2:
+		_spore_warned = 2
+		say("You can barely breathe. Get out of the powder.", P.MUTED_CRIMSON)
+	elif spores >= SPORE_HARM_AT and _spore_warned < 1:
+		_spore_warned = 1
+		say("The spores catch in your throat.", P.AMBER)
+	elif spores < SPORE_HARM_AT * 0.6:
+		_spore_warned = 0
+
+
+# The mask-slot filter takes the clogging; it is what does the work.
+func _clog_filter(kept_out: float) -> void:
+	var mask: Variant = inventory().gear.get("mask")
+	if mask == null or kept_out <= 0.0:
+		return
+	var before: float = mask.wear
+	mask.wear = maxf(0.0, mask.wear - kept_out * FILTER_CLOG_PER_PCT)
+	if before >= 0.4 and mask.wear < 0.4:
+		say("Your filter is clogging. Swap it soon.", P.AMBER)
 
 
 # ------------------------------------------------------------------ lantern

@@ -48,7 +48,7 @@ func _ready() -> void:
 	meters.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(meters)
 	# Contextual rows sit above the two permanent ones.
-	for key in ["swarm", "stamina", "guano", "health", "lantern", "satiety"]:
+	for key in ["swarm", "spores", "stamina", "guano", "health", "lantern", "satiety"]:
 		meters.add_child(_meter_row(key))
 
 	_prompt_box = PanelContainer.new()
@@ -151,7 +151,8 @@ func _process(_delta: float) -> void:
 		mode = "Dry"
 	_set_row("lantern", fuel, "%d ml  ·  %s  [L]" % [roundi(s.tank_ml), mode],
 		P.AMBER if fuel < 0.25 else P.BIO_TEAL, true)
-	_set_row("satiety", s.satiety / 100.0, "%d%%" % roundi(s.satiety),
+	var cold: float = s.cold_hunger()
+	_set_row("satiety", s.satiety / 100.0, "%d%%%s" % [roundi(s.satiety), "  ·  cold, hunger +%d%%" % roundi(cold * 100.0) if cold > 0.01 else ""],
 		P.MUTED_CRIMSON if s.satiety <= 0.0 else (P.AMBER if s.satiety < 25.0 else Color(P.MYCELIUM_WHITE, 0.7)), true)
 	var hurt_recently: bool = now - s.last_hurt_time < HURT_SHOW_SECONDS
 	_set_row("health", s.health / s.max_health, "%d%%" % roundi(s.health / s.max_health * 100.0),
@@ -160,6 +161,9 @@ func _process(_delta: float) -> void:
 	var cap: float = s.guano_capacity()
 	_set_row("guano", kg / cap, "%.1f / %.0f kg  ·  %d%% slower" % [kg, cap, roundi((1.0 - s.move_factor()) * 100.0)],
 		P.AMBER if kg >= cap * 0.85 else Color(P.MYCELIUM_WHITE, 0.7), kg > 0.0)
+	var filter_text := "  ·  filtered %d%%" % roundi(s.filtration() * 100.0) if s.filtration() > 0.0 else ""
+	_set_row("spores", s.spores / 100.0, "%d%%%s" % [roundi(s.spores), filter_text],
+		P.MUTED_CRIMSON if s.spores >= 80.0 else (P.AMBER if s.spores >= s.SPORE_HARM_AT else Color(P.MYCELIUM_WHITE, 0.7)), s.spores > 0.5)
 	var stamina: float = walker.get("stamina") if walker != null else 100.0
 	_set_row("stamina", stamina / 100.0, "%d%%" % roundi(stamina), Color(P.MYCELIUM_WHITE, 0.55), stamina < 99.0)
 

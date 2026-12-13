@@ -592,12 +592,7 @@ func _refresh() -> void:
 		s.queue_redraw()
 	_refresh_details()
 	_refresh_readouts()
-	var stats := inventory.worn_stats()
-	var parts := PackedStringArray()
-	for k in stats:
-		if stats[k] != 0:
-			parts.append("%s %d" % [k, stats[k]])
-	_stats_label.text = "   ·   ".join(parts)
+	_stats_label.text = _worn_summary()
 	var w := inventory.guano_kg()
 	var cap := inventory.guano_capacity()
 	_load_bar.fraction = w / cap
@@ -687,7 +682,10 @@ func _refresh_details() -> void:
 	var lines := PackedStringArray()
 	var stats: Dictionary = d.get("stats", {})
 	for k in stats:
-		lines.append("%s  +%d" % [k, stats[k]])
+		if k in VaelmoraItems.LIVE_STATS:
+			lines.append("%s  +%d" % [k, stats[k]])
+		elif VaelmoraItems.STAT_NOTE.has(k):
+			lines.append("%s  +%d  ·  %s" % [k, stats[k], VaelmoraItems.STAT_NOTE[k]])
 	if d.has("carry"):
 		lines.append("Carry  +%.0f kg" % d.carry)
 	if d.category in ["gear", "tool"]:
@@ -696,6 +694,30 @@ func _refresh_details() -> void:
 	_detail_numbers.text = "\n".join(lines)
 
 	_add_actions(s, d)
+
+
+# What worn gear does, in its own terms: "Warmth 5 (hunger +19% outside)".
+func _worn_summary() -> String:
+	var stats := inventory.worn_stats()
+	var sv := get_node_or_null(^"/root/Survival")
+	var parts := PackedStringArray()
+	for k in VaelmoraItems.LIVE_STATS:
+		var effect := ""
+		if sv != null:
+			match k:
+				"Warmth":
+					var extra: float = sv.COLD_HUNGER * clampf(1.0 - sv.gear_stat("Warmth") / sv.WARMTH_FULL, 0.0, 1.0)
+					effect = "hunger +%d%% outside" % roundi(extra * 100.0) if extra > 0.005 else "warm enough"
+				"Filtration":
+					effect = "spores -%d%%" % roundi(sv.filtration() * 100.0)
+				"Protection":
+					effect = "stings -%d%%" % roundi(minf(sv.gear_stat("Protection") * sv.PROTECTION_PER_POINT, sv.MAX_SWARM_WARD))
+				"Swarm ward":
+					effect = "stings -%d%% in all" % roundi(sv.swarm_ward() * 100.0)
+		if stats[k] == 0 and k != "Warmth":
+			continue
+		parts.append("%s %d%s" % [k, stats[k], " (%s)" % effect if effect != "" else ""])
+	return "   ·   ".join(parts)
 
 
 func _add_actions(s: Dictionary, d: Dictionary) -> void:
