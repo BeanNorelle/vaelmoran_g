@@ -129,7 +129,7 @@ const IN_LEVEL := [
 	"res://terrain/mushrooms/guano_mound_01_512.glb",
 	"res://terrain/mushrooms/guano_mound_02_512.glb",
 	"res://terrain/mushrooms/guano_mound_03_512.glb",
-	"res://terrain/mushrooms/mushroom_lantern_512.glb",
+	"res://terrain/mushrooms/mushroom lantern 3d model.glb",
 	"res://terrain/mushrooms/mushroom_bed_1.glb",
 	"res://terrain/mushrooms/mushroom_bed_2_512.glb",
 	"res://terrain/mushrooms/mushroom_bed_3_512.glb",
