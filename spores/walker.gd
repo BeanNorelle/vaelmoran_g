@@ -173,6 +173,9 @@ func start(layer) -> void:
 	field=layer
 	var rim := ShaderMaterial.new()
 	rim.shader = preload("res://spores/walker_rim.gdshader")
+	var silhouette := ShaderMaterial.new()
+	silhouette.shader = preload("res://spores/walker_occluded.gdshader")
+	rim.next_pass = silhouette
 	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
 		mesh.set_layer_mask_value(2, true)
 		mesh.material_overlay = rim
