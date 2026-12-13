@@ -56,7 +56,7 @@ const DEFS := {
 	},
 	"commoner_tunic": {
 		"name": "Commoner Tunic", "category": "gear", "icon": "tunic", "slot": "torso",
-		"covers": ["legs"], "model": "traveling_tunic_02", "stack": 1, "weight": 0.8, "stats": {"Warmth": 2},
+		"covers": ["legs"], "model": "traveling_tunic_02", "thumbnail": preload("res://thumbnails/travelling_tunic_02_thumbnail.png"), "stack": 1, "weight": 0.8, "stats": {"Warmth": 2},
 		"desc": "Plain fibre cloth, belted at the waist and long enough to need nothing under it. Takes the place of both a body piece and leggings.",
 	},
 	"hooded_cloak": {
@@ -66,18 +66,18 @@ const DEFS := {
 	},
 	"felted_slippers": {
 		"name": "Felted Slippers", "category": "gear", "icon": "boot", "slot": "feet",
-		"model": "traveling_shoes_01", "stack": 1, "weight": 0.5, "stats": {"Warmth": 1},
+		"model": "traveling_shoes_01", "thumbnail": preload("res://thumbnails/foot_wraps_01_thumbnail.png"), "stack": 1, "weight": 0.5, "stats": {"Warmth": 1},
 		"desc": "Soft-soled for the dwelling paths. Quiet on ash, useless in deep drifts.",
 	},
 	"survey_lantern": {
 		"name": "Survey Lantern", "category": "tool", "icon": "lantern", "slot": "lantern",
-		"stack": 1, "weight": 1.2, "stats": {"Light": 3},
+		"thumbnail": preload("res://thumbnails/Bioluminescent Larva Lantern-3.png"), "stack": 1, "weight": 1.2, "stats": {"Light": 3},
 		"desc": "Cold blue lumen in a resin globe. Burns oil faster the fuller it is.",
 	},
 	# Guano carriers. Bare hands hold 2 kg; each carrier replaces that limit.
 	"small_guano_bag": {
 		"name": "Small Guano Bag", "category": "gear", "icon": "satchel", "slot": "satchel", "model": "small_guano_bag",
-		"stack": 1, "weight": 0.3, "guano_capacity": 5.0,
+		"thumbnail": preload("res://thumbnails/small guano bag.png"), "stack": 1, "weight": 0.3, "guano_capacity": 5.0,
 		"desc": "A fibre pouch sealed with resin. Holds 5 kg of guano.",
 	},
 	"fibre_sack": {
@@ -97,12 +97,12 @@ const DEFS := {
 	},
 	"carapace_knife": {
 		"name": "Carapace Knife", "category": "tool", "icon": "knife", "slot": "tool",
-		"stack": 1, "weight": 0.4,
+		"thumbnail": preload("res://thumbnails/Chitin-Carved Dagger with Leather Grip-2.png"), "stack": 1, "weight": 0.4,
 		"desc": "A ground edge of beetle shell bound to a stalk handle. For harvesting caps and cutting thread.",
 	},
 	"lumen_oil": {
 		"name": "Lumen Oil Flask", "category": "fuel", "icon": "flask", "slot": "belt",
-		"stack": 8, "weight": 0.15, "supply_low": 1, "use": "refuel", "fuel_ml": 125,
+		"thumbnail": preload("res://thumbnails/Glowing Golden Flask with Leather Wrap-1.png"), "stack": 8, "weight": 0.15, "supply_low": 1, "use": "refuel", "fuel_ml": 125,
 		"desc": "125 ml of lantern fuel rendered from guano at the hearth. Pour it into the lantern from anywhere.",
 	},
 	"water_skin": {
@@ -132,6 +132,7 @@ const DEFS := {
 	},
 	"fungal_thread": {
 		"name": "Mushroom Fibre", "category": "material", "icon": "thread", "stack": 40, "weight": 0.05,
+		"thumbnail": preload("res://thumbnails/Ivory Mushroom Fiber Bundle-4.png"),
 		"desc": "Pale hyphae from fibrous fungi, spun dry. The base of every bag, strap and glove.",
 	},
 	"rock_flea_chitin": {
@@ -150,7 +151,7 @@ const DEFS := {
 	},
 	"violet_cap": {
 		"name": "Violet Cap", "category": "food", "icon": "cap", "slot": "belt",
-		"stack": 6, "weight": 0.08, "use": "bait",
+		"thumbnail": preload("res://thumbnails/Violet Mushroom with Mycelium Strands-6.png"), "stack": 6, "weight": 0.08, "use": "bait",
 		"desc": "A dusky violet mushroom grown on guano. Swarm insects can't leave its scent alone. Throw it (B) to draw a swarm off for 15 seconds.",
 	},
 	"guano_depleted": {
@@ -179,6 +180,7 @@ const DEFS := {
 	},
 	"chitin_shard": {
 		"name": "Chitin Shard", "category": "material", "icon": "shard", "stack": 10, "weight": 0.2,
+		"thumbnail": preload("res://thumbnails/Jagged Chitin Shell Shard-5.png"),
 		"desc": "A broken carapace plate. Sharp along one edge.",
 	},
 }

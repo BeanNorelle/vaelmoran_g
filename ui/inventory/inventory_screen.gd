@@ -12,6 +12,8 @@ const FIBRE_SHADER := preload("res://ui/inventory/fibre_panel.gdshader")
 const CHARACTER := "res://characters/vaelmoran_female_168.glb"
 const IDLE := &"wait"
 const SLOT_PX := 60.0
+const EQUIPPED_SLOT_PX := SLOT_PX * 1.25
+const CARRY_LIMIT_KG := 20.0
 
 var inventory := VaelmoraInventory.new()
 var walker: Node
@@ -24,6 +26,9 @@ var _paused_by_us := false
 # Header readouts
 var _stamina_label: Label
 var _lantern_label: Label
+var _health_meter: _HeaderMeter
+var _satiety_meter: _HeaderMeter
+var _lantern_meter: _HeaderMeter
 # Kit
 var _stats_label: Label
 var _preview_pivot: Node3D
@@ -31,6 +36,10 @@ var _preview_anim: AnimationPlayer
 # Pack
 var _load_bar: _LoadBar
 var _load_label: Label
+var _weight_bar: _LoadBar
+var _weight_label: Label
+var _pack_count_label: Label
+var _pack_grid: GridContainer
 # Details
 var _detail_glyph: _BigGlyph
 var _detail_name: Label
@@ -193,10 +202,22 @@ func _build_header() -> Control:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(spacer)
+	_health_meter = _HeaderMeter.new()
+	_health_meter.custom_minimum_size = Vector2(104, 28)
+	_health_meter.caption = "♥ HEALTH"
+	row.add_child(_health_meter)
+	_satiety_meter = _HeaderMeter.new()
+	_satiety_meter.custom_minimum_size = Vector2(104, 28)
+	_satiety_meter.caption = "◉ SATIETY"
+	row.add_child(_satiety_meter)
+	_lantern_meter = _HeaderMeter.new()
+	_lantern_meter.custom_minimum_size = Vector2(146, 28)
+	_lantern_meter.caption = "◈ LANTERN"
+	row.add_child(_lantern_meter)
 	_stamina_label = _label("", 12, P.TEXT_MUTED)
 	_lantern_label = _label("", 12, P.TEXT_MUTED)
-	row.add_child(_stamina_label)
-	row.add_child(_lantern_label)
+	_stamina_label.visible = false
+	_lantern_label.visible = false
 	return row
 
 
@@ -246,7 +267,7 @@ func _labelled_slot(ref: Dictionary) -> Control:
 	cap.add_theme_font_override("font", _spaced(2))
 	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(cap)
-	v.add_child(_make_slot(ref))
+	v.add_child(_make_slot(ref, EQUIPPED_SLOT_PX))
 	return v
 
 
@@ -360,6 +381,8 @@ func _build_pack() -> Control:
 
 	var title_row := box.get_child(0) as HBoxContainer
 	_pack_title = title_row.get_child(0) as Label
+	_pack_count_label = _label("", 11, P.TEXT_MUTED)
+	title_row.add_child(_pack_count_label)
 	var sort := Button.new()
 	sort.text = "Sort"
 	sort.focus_mode = Control.FOCUS_NONE
@@ -373,14 +396,14 @@ func _build_pack() -> Control:
 	title_row.add_child(_craft_toggle)
 	title_row.add_theme_constant_override("separation", 6)
 
-	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 6)
-	grid.add_theme_constant_override("v_separation", 6)
+	_pack_grid = GridContainer.new()
+	_pack_grid.columns = 6
+	_pack_grid.add_theme_constant_override("h_separation", 6)
+	_pack_grid.add_theme_constant_override("v_separation", 6)
 	for i in VaelmoraInventory.PACK_SIZE:
-		grid.add_child(_make_slot({"area": "pack", "key": i}))
-	box.add_child(grid)
-	_pack_view.append(grid)
+		_pack_grid.add_child(_make_slot({"area": "pack", "key": i}))
+	box.add_child(_pack_grid)
+	_pack_view.append(_pack_grid)
 
 	_craft_view = ScrollContainer.new()
 	_craft_view.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -397,16 +420,28 @@ func _build_pack() -> Control:
 	box.add_child(spacer)
 	_pack_view.append(spacer)
 
+	var weight_row := HBoxContainer.new()
+	weight_row.add_theme_constant_override("separation", 10)
+	var weight_cap := _label("WEIGHT", 10, P.TEXT_MUTED)
+	weight_cap.add_theme_font_override("font", _spaced(2))
+	weight_row.add_child(weight_cap)
+	_weight_bar = _LoadBar.new()
+	_weight_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_weight_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_weight_bar.custom_minimum_size = Vector2(0, 6)
+	weight_row.add_child(_weight_bar)
+	_weight_label = _label("", 12, P.TEXT_MUTED)
+	weight_row.add_child(_weight_label)
+	box.add_child(weight_row)
+
 	var load_row := HBoxContainer.new()
 	load_row.add_theme_constant_override("separation", 10)
 	var cap := _label("GUANO", 10, P.TEXT_MUTED)
 	cap.add_theme_font_override("font", _spaced(2))
 	load_row.add_child(cap)
-	_load_bar = _LoadBar.new()
-	_load_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_load_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_load_bar.custom_minimum_size = Vector2(0, 4)
-	load_row.add_child(_load_bar)
+	var guano_spacer := Control.new()
+	guano_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	load_row.add_child(guano_spacer)
 	_load_label = _label("", 12, P.TEXT_MUTED)
 	load_row.add_child(_load_label)
 	box.add_child(load_row)
@@ -457,9 +492,9 @@ func _build_details() -> Control:
 	return panel
 
 
-func _make_slot(ref: Dictionary) -> VaelmoraInventorySlot:
+func _make_slot(ref: Dictionary, size_px := SLOT_PX) -> VaelmoraInventorySlot:
 	var slot := VaelmoraInventorySlot.new()
-	slot.setup(inventory, ref, SLOT_PX)
+	slot.setup(inventory, ref, size_px)
 	slot.picked.connect(_select)
 	slot.activated.connect(_primary_action)
 	slot.dropped.connect(_on_dropped)
@@ -595,12 +630,26 @@ func _refresh() -> void:
 	_stats_label.text = _worn_summary()
 	var w := inventory.guano_kg()
 	var cap := inventory.guano_capacity()
-	_load_bar.fraction = w / cap
-	_load_bar.queue_redraw()
+	var total_weight := inventory.weight()
+	_weight_bar.fraction = total_weight / CARRY_LIMIT_KG
+	_weight_bar.queue_redraw()
+	_weight_label.text = "%.1f / %.0f kg" % [total_weight, CARRY_LIMIT_KG]
+	_weight_label.add_theme_color_override("font_color",
+		P.MUTED_CRIMSON if total_weight > CARRY_LIMIT_KG else (P.AMBER if total_weight > CARRY_LIMIT_KG * 0.85 else P.TEXT_MUTED))
 	var bag := "by hand" if inventory.gear["satchel"] == null else "in bag"
-	_load_label.text = "%.1f / %.0f kg %s   ·   pack %.1f kg" % [w, cap, bag, inventory.weight()]
+	_load_label.text = "%.1f / %.0f kg %s" % [w, cap, bag]
 	_load_label.add_theme_color_override("font_color",
 		P.MUTED_CRIMSON if w > cap else (P.AMBER if w > cap * 0.85 else P.TEXT_MUTED))
+	var used := 0
+	var last_used := -1
+	for i in inventory.pack.size():
+		if inventory.pack[i] != null:
+			used += 1
+			last_used = i
+	_pack_count_label.text = "%d / %d slots" % [used, VaelmoraInventory.PACK_SIZE]
+	var visible_slots := mini(VaelmoraInventory.PACK_SIZE, maxi(_pack_grid.columns, ((last_used / _pack_grid.columns) + 2) * _pack_grid.columns))
+	for i in VaelmoraInventory.PACK_SIZE:
+		_pack_grid.get_child(i).visible = i < visible_slots
 	if _crafting:
 		_refresh_craft()
 
@@ -613,22 +662,36 @@ func _survival() -> Node:
 func _refresh_readouts() -> void:
 	var sv := _survival()
 	if sv != null:
-		_stamina_label.text = "Health  %d%%     Satiety  %d%%" % [roundi(sv.health / sv.max_health * 100.0), roundi(sv.satiety)]
-		_stamina_label.add_theme_color_override("font_color",
-			P.MUTED_CRIMSON if sv.health < 30.0 or sv.satiety <= 0.0 else (P.AMBER if sv.satiety < 25.0 else P.TEXT_MUTED))
-		_lantern_label.text = "Lantern  %d ml  ·  %s" % [roundi(sv.tank_ml), sv.LANTERN_NAME[sv.lantern]]
-		_lantern_label.add_theme_color_override("font_color", P.AMBER if sv.fuel_fraction() < 0.25 else P.TEXT_MUTED)
+		_health_meter.value = sv.health / sv.max_health
+		_health_meter.readout = "%d%%" % roundi(_health_meter.value * 100.0)
+		_health_meter.tint = P.MUTED_CRIMSON if _health_meter.value < 0.3 else P.BIO_TEAL
+		_satiety_meter.value = sv.satiety / 100.0
+		_satiety_meter.readout = "%d%%" % roundi(sv.satiety)
+		_satiety_meter.tint = P.MUTED_CRIMSON if sv.satiety < 12.0 else (P.AMBER if sv.satiety < 25.0 else P.BIO_TEAL)
+		_lantern_meter.value = sv.fuel_fraction()
+		_lantern_meter.readout = "%d ml · %s" % [roundi(sv.tank_ml), sv.LANTERN_NAME[sv.lantern]]
+		_lantern_meter.tint = P.MUTED_CRIMSON if _lantern_meter.value < 0.12 else (P.AMBER if _lantern_meter.value < 0.25 else P.BIO_TEAL)
+		_satiety_meter.visible = true
 	elif walker != null and is_instance_valid(walker):
-		_stamina_label.text = "Stamina  %d%%" % roundi(walker.get("stamina"))
+		_health_meter.caption = "♥ STAMINA"
+		_health_meter.value = float(walker.get("stamina")) / 100.0
+		_health_meter.readout = "%d%%" % roundi(_health_meter.value * 100.0)
+		_health_meter.tint = P.AMBER if _health_meter.value < 0.25 else P.BIO_TEAL
+		_satiety_meter.visible = false
 		if walker.get("has_lantern"):
 			var fuel: float = walker.get("fuel")
-			_lantern_label.text = "Lantern oil  %d%%" % roundi(fuel * 100.0)
-			_lantern_label.add_theme_color_override("font_color", P.AMBER if fuel < 0.25 else P.TEXT_MUTED)
+			_lantern_meter.value = fuel
+			_lantern_meter.readout = "%d%% oil" % roundi(fuel * 100.0)
+			_lantern_meter.tint = P.MUTED_CRIMSON if fuel < 0.12 else (P.AMBER if fuel < 0.25 else P.BIO_TEAL)
 		else:
-			_lantern_label.text = ""
+			_lantern_meter.readout = "—"
+		_satiety_meter.readout = "—"
 	else:
-		_stamina_label.text = ""
-		_lantern_label.text = ""
+		_health_meter.readout = "—"
+		_satiety_meter.readout = "—"
+		_lantern_meter.readout = "—"
+	for meter in [_health_meter, _satiety_meter, _lantern_meter]:
+		meter.queue_redraw()
 
 
 func _refresh_details() -> void:
@@ -636,6 +699,7 @@ func _refresh_details() -> void:
 		c.queue_free()
 	var s: Variant = _current.stack() if _current != null else null
 	_detail_glyph.kind = ""
+	_detail_glyph.texture = null
 	_detail_glyph.tint = P.MYCELIUM_WHITE
 	if s == null:
 		_detail_name.text = "Empty"
@@ -659,6 +723,7 @@ func _refresh_details() -> void:
 	if _current.ref.key is String and str(_current.ref.key).begins_with("belt"):
 		where = "On belt"
 	_detail_glyph.kind = d.icon
+	_detail_glyph.texture = d.get("thumbnail")
 	_detail_glyph.tint = P.MYCELIUM_WHITE.lerp(P.MUTED_CRIMSON, 0.55) if s.taint > 0.0 else P.MYCELIUM_WHITE
 	_detail_glyph.queue_redraw()
 	_detail_name.text = d.name if s.count <= 1 else "%s  ×%d" % [d.name, s.count]
@@ -681,9 +746,25 @@ func _refresh_details() -> void:
 
 	var lines := PackedStringArray()
 	var stats: Dictionary = d.get("stats", {})
+	var equip_preview: bool = d.get("slot", "") != "" and d.get("slot", "") != "belt"
+	var before: Dictionary = inventory.worn_stats()
+	var after: Dictionary = before.duplicate()
+	if equip_preview:
+		var replacing := {}
+		for key in VaelmoraItems.occupies(s.id):
+			var owner := inventory.worn_in(key)
+			if owner != "":
+				replacing[owner] = inventory.gear[owner]
+		for old in replacing.values():
+			for stat in VaelmoraItems.def(old.id).get("stats", {}):
+				after[stat] = after.get(stat, 0) - VaelmoraItems.def(old.id).stats[stat]
 	for k in stats:
 		if k in VaelmoraItems.LIVE_STATS:
-			lines.append("%s  +%d" % [k, stats[k]])
+			if equip_preview:
+				after[k] = after.get(k, 0) + stats[k]
+				lines.append("%s  %d → %d" % [k, before.get(k, 0), after.get(k, 0)])
+			else:
+				lines.append("%s  +%d" % [k, stats[k]])
 		elif VaelmoraItems.STAT_NOTE.has(k):
 			lines.append("%s  +%d  ·  %s" % [k, stats[k], VaelmoraItems.STAT_NOTE[k]])
 	if d.has("carry"):
@@ -878,6 +959,8 @@ func _discard(ref: Dictionary) -> void:
 	if not _discard_armed:
 		_discard_armed = true
 		_refresh_details()
+		_feedback.text = "Press Discard again to destroy this item."
+		_feedback.add_theme_color_override("font_color", P.MUTED_CRIMSON)
 		return
 	var s: Variant = inventory.get_at(ref)
 	_discard_armed = false
@@ -906,6 +989,7 @@ func _toggle_craft() -> void:
 	_pack_title.text = "CRAFT" if _crafting else "PACK"
 	for c in _pack_view:
 		c.visible = not _crafting
+	_pack_count_label.visible = not _crafting
 	_craft_view.visible = _crafting
 	if _crafting:
 		_refresh_craft()
@@ -979,13 +1063,31 @@ class _LoadBar extends Control:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * clampf(fraction, 0.0, 1.0), size.y)), c)
 
 
+class _HeaderMeter extends Control:
+	var caption := ""
+	var readout := "—"
+	var value := 0.0
+	var tint := VaelmoraInventoryPalette.BIO_TEAL
+	func _draw() -> void:
+		var Pal := VaelmoraInventoryPalette
+		var font := get_theme_default_font()
+		draw_string(font, Vector2(0, 10), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Pal.TEXT_MUTED)
+		draw_string(font, Vector2(size.x, 10), readout, HORIZONTAL_ALIGNMENT_RIGHT, -1, 10, Pal.MYCELIUM_WHITE)
+		var track := Rect2(0, 17, size.x, 4)
+		draw_rect(track, Color(Pal.CAVERN_SLATE, 0.65))
+		draw_rect(Rect2(track.position, Vector2(track.size.x * clampf(value, 0.0, 1.0), track.size.y)), tint)
+
+
 class _BigGlyph extends Control:
 	var kind := ""
 	var tint := Color.WHITE
+	var texture: Texture2D
 	func _draw() -> void:
 		var Pal := VaelmoraInventoryPalette
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(r, Pal.SLOT_FILL)
 		draw_rect(r.grow(-0.5), Pal.CAVERN_SLATE, false, 1.0)
-		if kind != "":
+		if texture != null:
+			draw_texture_rect(texture, r.grow(-size.x * 0.12), false, tint)
+		elif kind != "":
 			VaelmoraItemGlyphs.draw(self, kind, r.grow(-size.x * 0.18), tint, 1.6)
