@@ -8,6 +8,9 @@ class_name VaelmoraSurvivalLoop
 #   mushroom beds     -> cultivation (E: Cremini, F: fibrous fungi, V: Violet Cap)
 #   the hearth        -> renders guano into lantern fuel (E)
 #   a carcass         -> a source of chitin (E)
+#   wild Cremini      -> patches to pick (E), in the "wild_cremini" group; the
+#                        first pick gives a living culture, and only then do the
+#                        beds take Cremini
 # Anywhere: G drops carried guano, B throws a Violet Cap to lure swarms off.
 # Dropped loads (and everything gathered, on collapse) become caches to recover.
 # It also places a guano swarm on guarded deposits, runs the HUD and handles collapse.
@@ -81,6 +84,8 @@ static var _first_words_played := false
 @export var violet_seconds := 120.0
 ## Seconds a thrown Violet Cap holds a swarm.
 @export var lure_seconds := 15.0
+## How long a picked wild Cremini patch takes to push up each new cap.
+@export var wild_cap_seconds := 60.0
 @export_group("Dwelling")
 @export var hearth: NodePath
 ## Distance from the hearth that still counts as being at the dwelling.
@@ -104,6 +109,8 @@ var _focus: Dictionary = {}
 var _gather_progress := 0.0
 var _gather_block := 0.0
 var _hearth_reserve_ml := 0.0
+## Set by the first wild Cremini picked: a living culture the beds can grow from.
+var cremini_cultured := false
 var swarms: Array[VaelmoraGuanoSwarm] = []
 ## True while a voice line plays, so lines never talk over each other.
 var _speaking := false
@@ -338,6 +345,12 @@ func _build_stations() -> void:
 	var c := get_node_or_null(chitin_source) as Node3D
 	if c != null:
 		_stations.append({"kind": "carcass", "node": c, "radius": _reach_of(c), "ready": true, "regrow": 0.0})
+	for patch in get_tree().get_nodes_in_group(&"wild_cremini"):
+		var node := patch as Node3D
+		if node == null:
+			continue
+		var caps: int = node.call("cap_count") if node.has_method("cap_count") else 3
+		_stations.append({"kind": "wild", "node": node, "radius": _reach_of(node), "caps": caps, "max_caps": caps, "regrow": 0.0})
 
 
 # Reach from the prop's footprint, since the props are scaled very differently.
@@ -440,6 +453,13 @@ func _grow(delta: float) -> void:
 					s.regrow -= delta
 					if s.regrow <= 0.0:
 						s.ready = true
+			"wild":
+				if s.caps < s.max_caps:
+					s.regrow += delta
+					if s.regrow >= wild_cap_seconds:
+						s.regrow = 0.0
+						s.caps += 1
+						s.node.set("caps_left", s.caps)
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -500,7 +520,10 @@ func _primary(s: Dictionary) -> void:
 	match s.kind:
 		"bed":
 			if s.crop == "":
-				_plant(s, "cremini")
+				if cremini_cultured:
+					_plant(s, "cremini")
+				else:
+					survival.say("No Cremini culture to plant from.  Wild Cremini grow on the Mycelial Shelf:  follow the violet Bio-Lume west along the north wall.", P.AMBER)
 			elif s.elapsed >= s.duration:
 				_harvest(s)
 		"hearth":
@@ -509,6 +532,8 @@ func _primary(s: Dictionary) -> void:
 			_pry_chitin(s)
 		"cache":
 			_recover(s)
+		"wild":
+			_pick_wild(s)
 
 
 func _gather(s: Dictionary) -> void:
@@ -596,6 +621,25 @@ func _harvest(s: Dictionary) -> void:
 	s.crop = ""
 	s.item = ""
 	_update_bed_visual(s)
+
+
+func _pick_wild(s: Dictionary) -> void:
+	if s.caps <= 0:
+		survival.say("Picked clean.  New caps are already pushing up through the mycelium.", P.TEXT_MUTED)
+		return
+	var left: int = survival.inventory().add("cremini", s.caps)
+	var got: int = s.caps - left
+	if got <= 0:
+		survival.say("No room in the pack.", P.AMBER)
+		return
+	s.caps -= got
+	s.regrow = 0.0
+	s.node.set("caps_left", s.caps)
+	if not cremini_cultured:
+		cremini_cultured = true
+		survival.say("Picked %d wild Cremini, living mycelium still on the stems.  The dwelling beds can grow Cremini now." % got, P.BIO_TEAL)
+	else:
+		survival.say("Picked %d wild Cremini." % got, P.BIO_TEAL)
 
 
 func _render_fuel() -> void:
@@ -857,7 +901,8 @@ func _update_prompt() -> void:
 		"bed":
 			if s.crop == "":
 				var have: float = survival.guano_kg()
-				hud.set_prompt("E  Plant Cremini      F  Fibre fungi      V  Violet Caps",
+				hud.set_prompt("E  Plant Cremini      F  Fibre fungi      V  Violet Caps" if cremini_cultured
+					else "F  Fibre fungi      V  Violet Caps      Cremini:  find a wild culture",
 					"Uses 1 kg guano, best first  ·  %.1f kg carried" % have if have >= 1.0 else "Needs 1 kg guano  ·  %.1f kg carried" % have)
 			elif s.elapsed >= s.duration:
 				hud.set_prompt("E  Harvest %d %s" % [s.yield, _crop_name(s.item)], "")
@@ -869,6 +914,12 @@ func _update_prompt() -> void:
 				"%d ml per kg, worst guano first  ·  %.1f kg carried" % [roundi(survival.FUEL_ML_PER_KG), survival.guano_kg()])
 		"cache":
 			hud.set_prompt("E  Recover your load", "%s  ·  %s" % [s.title, _cache_summary(s.items)])
+		"wild":
+			if s.caps > 0:
+				hud.set_prompt("E  Pick %d wild Cremini" % s.caps,
+					"A living culture for the beds" if not cremini_cultured else "One new cap every %d s" % roundi(wild_cap_seconds))
+			else:
+				hud.set_prompt("Picked clean", "Next cap in %d s" % ceili(wild_cap_seconds - s.regrow))
 		"carcass":
 			hud.set_prompt("E  Pry chitin" if s.ready else "Stripped carcass",
 				"" if s.ready else "More in %d s" % ceili(s.regrow))

@@ -44,6 +44,8 @@ func _ready() -> void:
 # file keeps its name and size. Bump the format if accumulation math changes.
 func cache_key(mesh:Mesh,terrain) -> String:
 	var inputs := PackedStringArray(["powder-v3",str(maximum_depth),str(base_compaction)])
+	for clear in clearings():
+		inputs.append("%s,%s,%s" % [clear.global_position.snapped(Vector3.ONE*.01),clear.get_meta("radius",4.),clear.get_meta("strength",1.)])
 	var files := PackedStringArray([mesh.resource_path])
 	if terrain:
 		if terrain.data_directory.is_empty(): return ""
@@ -81,7 +83,17 @@ func write_cache(path:String,key:String) -> void:
 	if not written or DirAccess.rename_absolute(temporary,path)!=OK:
 		DirAccess.remove_absolute(temporary)
 
+# Places where something has pushed the powder back, such as thick mycelium:
+# Node3D markers in the "powder_clear" group, with a "radius" (m) and an
+# optional "strength" (0..1, how much of the depth is removed at the centre).
+func clearings() -> Array[Node3D]:
+	var found: Array[Node3D] = []
+	for node in get_tree().get_nodes_in_group(&"powder_clear"):
+		if node is Node3D: found.append(node)
+	return found
+
 func build_field(mesh:Mesh,terrain) -> void:
+	var clears := clearings()
 	var source = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var heights := PackedFloat32Array()
 	heights.resize(257*257)
@@ -114,6 +126,10 @@ func build_field(mesh:Mesh,terrain) -> void:
 			var catchment := .17+.71*low+.27*grain+.42*pocket-.03*(y-5.)+rock_shelter
 			var exposure := smoothstep(.14,1.05,gradient.length())
 			var depth := maximum_depth*clampf(catchment,0.,1.)*(1.-.97*exposure)
+			for clear in clears:
+				var radius := float(clear.get_meta("radius",4.))
+				var reach := p.distance_to(Vector2(clear.global_position.x,clear.global_position.z))
+				depth *= 1.-float(clear.get_meta("strength",1.))*(1.-smoothstep(radius*.55,radius,reach))
 			var compaction := clampf(base_compaction+.32*exposure+.15*(1.-low)+.10*grain,0.,.9)
 			field.set_pixel(x,z,Color(y,depth,compaction,1.))
 

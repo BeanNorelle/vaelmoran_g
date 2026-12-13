@@ -57,6 +57,7 @@
 [ext_resource type="PackedScene" path="res://spores/walker.tscn" id="SporeWalker"]
 [ext_resource type="Script" uid="uid://c3w0608rlfcgh" path="res://survival/survival_loop.gd" id="SurvivalLoop"]
 [ext_resource type="Shader" uid="uid://loep4rsh32da" path="res://terrain/atmosphere/cavern_visibility.gdshader" id="VisibilityShader"]
+[ext_resource type="PackedScene" path="res://terrain/shelf/mycelial_shelf.tscn" id="MycelialShelf"]
 
 [sub_resource type="Environment" id="Env"]
 resource_local_to_scene = true
@@ -980,3 +981,5 @@ deposits = Array[NodePath]([NodePath("../GroundBody/guano_mound_01_512"), NodePa
 beds = Array[NodePath]([NodePath("../dweller_mushroom/mushroom_bed_1"), NodePath("../GroundBody/mushroom_bed_2_512"), NodePath("../GroundBody/mushroom_bed_3_512")])
 hearth = NodePath("../carapace_dwelling_02/Hearth Coal")
 chitin_source = NodePath("../GroundBody/dead_athropod_01_512")
+
+[node name="Mycelial Shelf" parent="." unique_id=1954022711 instance=ExtResource("MycelialShelf")]
