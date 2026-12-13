@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://terrain/mushrooms/threadcap_recolor.gdshader" id="Shader"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/mushroom_threadcap_stage_01_mushroom_threadcap_stage_01_basecolor.jpg" id="Albedo"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/mushroom_threadcap_stage_01_mushroom_threadcap_stage_01_normal.png" id="Normal"]
+[ext_resource type="Texture2D" path="res://terrain/mushrooms/mushroom_threadcap_stage_01_mushroom_threadcap_stage_01_rm.jpg" id="Surface"]
+
+[resource]
+resource_name = "mushroom_threadcap_stage_01_surface"
+shader = ExtResource("Shader")
+shader_parameter/base_color = ExtResource("Albedo")
+shader_parameter/normal_map = ExtResource("Normal")
+shader_parameter/roughness_metallic = ExtResource("Surface")

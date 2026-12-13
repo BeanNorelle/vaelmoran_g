@@ -107,6 +107,10 @@ static var _first_words_played := false
 	preload("res://terrain/mushrooms/mushroom_threadcap_stage_02.glb"),
 	preload("res://terrain/mushrooms/mushroom_threadcap_stage_03.glb"),
 ]
+## Threadcaps keep their mycelium when cut: after a harvest the cluster drops to
+## this size and grows back to full over the regrow time, ready to cut again.
+@export var threadcap_regrow_seconds := 300.0
+@export var threadcap_cut_scale := 0.45
 ## How much of a planter's soil (measured inside its rim) the crop covers.
 @export var planter_crop_fill := 0.7
 @export_group("Dwelling")
@@ -642,6 +646,7 @@ func _plant(s: Dictionary, item: String) -> void:
 	s.crop = item
 	s.item = item
 	s.elapsed = 0.0
+	s.regrow = false
 	match item:
 		"cremini":
 			s.duration = cremini_seconds
@@ -654,6 +659,7 @@ func _plant(s: Dictionary, item: String) -> void:
 			# Violet Caps are slow and sparse: bait costs real cultivation.
 			s.duration = violet_seconds
 			s.yield = maxi(1, int(per_kg / 3.0))
+	s.base_yield = s.yield
 	_update_bed_visual(s)
 	survival.say("Planted %s on %s.  Ready in %d s." % [_crop_name(item), _describe_taken(taken), roundi(s.duration)], P.BIO_TEAL)
 
@@ -668,9 +674,24 @@ func _harvest(s: Dictionary) -> void:
 		s.yield = left
 		survival.say("Harvested %d %s.  %d left in the bed." % [got, _crop_name(s.item), left], P.AMBER)
 		return
+	if s.item == "fungal_thread" and s.get("planter", false):
+		# The threadcaps regrow from the same mycelium: cut back, not cleared.
+		s.regrow = true
+		s.elapsed = 0.0
+		s.duration = threadcap_regrow_seconds
+		s.yield = int(s.get("base_yield", got))
+		var cut := (s.node as Node3D).get_node_or_null(^"Crop") as Node3D
+		if cut != null:
+			# The cluster drops back rather than snapping to its cut size.
+			s.crop_tween = create_tween()
+			s.crop_tween.tween_property(cut, "scale", _crop_size(s), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		survival.say("Harvested %d %s.  They will grow back in %d min." % [got, _crop_name(s.item), roundi(threadcap_regrow_seconds / 60.0)], P.BIO_TEAL)
+		_update_bed_visual(s)
+		return
 	survival.say("Harvested %d %s." % [got, _crop_name(s.item)], P.BIO_TEAL)
 	s.crop = ""
 	s.item = ""
+	s.regrow = false
 	_update_bed_visual(s)
 
 
@@ -937,7 +958,7 @@ func _crop_model_stage(s: Dictionary) -> int:
 	var n := _crop_stage_scenes(s.crop).size()
 	if s.crop == "" or n == 0:
 		return 0
-	if s.elapsed >= s.duration or n == 1:
+	if s.elapsed >= s.duration or n == 1 or s.get("regrow", false):
 		return n
 	return mini(n - 1, int(s.elapsed / s.duration * (n - 1)) + 1)
 
@@ -981,10 +1002,15 @@ func _measure_planter(s: Dictionary) -> void:
 func _show_crop_model(s: Dictionary) -> void:
 	var stage := _crop_model_stage(s)
 	var key := "%s:%d" % [s.crop, stage]
+	var node: Node3D = s.node
+	var size := _crop_size(s)
 	if key == s.get("crop_stage", ""):
+		var crop_now := node.get_node_or_null(^"Crop") as Node3D
+		var settling: Tween = s.get("crop_tween")
+		if crop_now != null and not (settling != null and settling.is_running()):
+			crop_now.scale = size
 		return
 	s.crop_stage = key
-	var node: Node3D = s.node
 	var old := node.get_node_or_null(^"Crop")
 	if old != null:
 		node.remove_child(old)
@@ -998,16 +1024,25 @@ func _show_crop_model(s: Dictionary) -> void:
 	var turn := float(hash(str(node.get_path())) % 360)
 	crop.position = Vector3(0.0, s.get("soil", 0.0), 0.0)
 	crop.rotation_degrees.y = turn
-	# The stage models are 1 m across. Undo any squash in the planter's own
-	# transform so the caps keep their shape.
-	var squash := node.global_transform.basis.get_scale()
-	var size := Vector3(1.0, squash.x / maxf(squash.y, 0.001), 1.0) * float(s.get("crop_width", 0.55))
 	if is_inside_tree() and get_tree().get_frame() > 2:
 		# A new stage pushes up out of the soil rather than popping in.
 		crop.scale = size * Vector3(0.85, 0.6, 0.85)
-		create_tween().tween_property(crop, "scale", size, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		s.crop_tween = create_tween()
+		s.crop_tween.tween_property(crop, "scale", size, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
 		crop.scale = size
+
+
+## The crop's scale in the planter. The stage models are 1 m across; undo any
+## squash in the planter's own transform so the caps keep their shape, and
+## shrink cut threadcaps back toward full size as they regrow.
+func _crop_size(s: Dictionary) -> Vector3:
+	var node: Node3D = s.node
+	var squash := node.global_transform.basis.get_scale()
+	var size := Vector3(1.0, squash.x / maxf(squash.y, 0.001), 1.0) * float(s.get("crop_width", 0.55))
+	if s.get("regrow", false) and s.duration > 0.0:
+		size *= lerpf(threadcap_cut_scale, 1.0, clampf(s.elapsed / s.duration, 0.0, 1.0))
+	return size
 
 
 func _crop_name(item: String) -> String:
@@ -1047,6 +1082,10 @@ func _update_prompt() -> void:
 					"Uses 1 kg guano, best first  ·  %.1f kg carried" % have if have >= 1.0 else "Needs 1 kg guano  ·  %.1f kg carried" % have)
 			elif s.elapsed >= s.duration:
 				hud.set_prompt("E  Harvest %d %s" % [s.yield, _crop_name(s.item)], "")
+			elif s.get("regrow", false):
+				var left := ceili(s.duration - s.elapsed)
+				hud.set_prompt("%s regrowing" % _crop_name(s.item).capitalize(),
+					"Ready to cut again in %d:%02d  ·  %d expected" % [left / 60, left % 60, s.yield])
 			else:
 				hud.set_prompt("%s growing" % _crop_name(s.item).capitalize(),
 					"Stage %d / %d  ·  %d s left  ·  %d expected" % [_stage(s), STAGES, ceili(s.duration - s.elapsed), s.yield])

@@ -141,6 +141,8 @@ func _collect() -> Dictionary:
 				"bed":
 					for field in ["crop", "elapsed", "duration", "yield", "item"]:
 						entry[field] = s[field]
+					entry.regrow = s.get("regrow", false)
+					entry.base_yield = s.get("base_yield", s.yield)
 				"carcass":
 					entry.ready = s.ready
 					entry.regrow = s.regrow
@@ -225,6 +227,8 @@ func _apply(data: Dictionary) -> void:
 				s.elapsed = float(entry.elapsed)
 				s.duration = float(entry.duration)
 				s.yield = int(entry.yield)
+				s.regrow = bool(entry.get("regrow", false))
+				s.base_yield = int(entry.get("base_yield", entry.yield))
 				loop._update_bed_visual(s)
 			"carcass":
 				s.ready = bool(entry.ready)
