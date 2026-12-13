@@ -11,45 +11,23 @@
 [ext_resource type="PackedScene" path="res://terrain/mushrooms/mushroom_azure_gill.glb" id="8_tygyo"]
 [ext_resource type="PackedScene" path="res://terrain/mushrooms/fallen_fungal_trunk_01.glb" id="9_c13jy"]
 [ext_resource type="PackedScene" path="res://terrain/mushrooms/wild_cremini_large_01.glb" id="11_n012y"]
-[ext_resource type="PackedScene" path="res://terrain/mushrooms/biolume_mint_01_512.glb" id="11_wircn"]
-[ext_resource type="PackedScene" path="res://terrain/fungal_network_01_512.glb" id="12_n012y"]
 [ext_resource type="PackedScene" path="res://terrain/mushrooms/wild_cremini_small_01.glb" id="12_u8ecd"]
-[ext_resource type="PackedScene" path="res://terrain/mushrooms/mushroom_wild_threadcap_mushroom_01.glb" id="13_bv6hg"]
-[ext_resource type="PackedScene" path="res://terrain/fungal_network_02_512.glb" id="13_u8ecd"]
-[ext_resource type="PackedScene" path="res://terrain/mushrooms/mushroom_lantern_bulb_mushroom.glb" id="17_5cr8q"]
+[ext_resource type="PackedScene" path="res://terrain/mushrooms/puff_mushroom_02_512.glb" id="13_5vecf"]
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_h81w6"]
-points = PackedVector3Array(-2.3579926, 1.175971, 0.17558873, -2.8688874, 1.0889076, 0.22078687, -2.412343, 1.1248251, 0.040507153, -2.3157427, 1.1197233, 0.3631493, -3.0065072, 1.056528, 0.07006033, -2.060808, 0.93667483, -0.12853073, -2.9421067, 0.5662709, 0.8592005, -3.0419888, 0.7135812, -0.44551972, -2.135463, 0.983488, 0.40955234, -3.0099938, 0.86284006, 0.47187606, -2.092598, 0.7894157, -0.32525656, -2.2507272, 0.9583382, 0.5135105, -3.0852642, 0.7088128, -0.3971683, -2.0575264, 0.9057053, -0.18408617, -2.9892788, 0.52432865, 0.87365973, -2.8370976, 0.026559874, -0.7752634, -2.056501, 0.6718442, 0.4758241, -3.294052, 0.046556767, 0.6341587, -2.0876756, 0.041224264, -0.60308516, -2.4605405, 0.014356643, 0.9733366, -2.8908327, 0.0445058, -0.7608041, -2.05527, 0.06481034, 0.5961131, -3.294052, 0.046556767, 0.6341587, -2.540323, 0.02522675, -0.76459837, -2.3858855, 0.022457948, 0.94934034, -3.2729273, 0.015177028, -0.28859538, -2.0813177, 0.023688527, -0.59236884, -2.8352513, 0.014561739, 0.8950925, -2.8370976, 0.026559874, -0.7752634, -2.05527, 0.06481034, 0.5961131, -3.2893348, 0.026970066, 0.6303131, -2.0813177, 0.023688527, -0.59236884, -2.4605405, 0.014356643, 0.9733366, -3.2729273, 0.015177028, -0.28859538, -2.0813177, 0.023688527, -0.59236884, -3.2893348, 0.026970066, 0.6303131, -2.6988626, 0.020817177, -0.77259713, -2.391013, 0.009229235, 0.9465716, -3.3, 0.016817799, -0.19430234, -2.0813177, 0.023688527, -0.59236884)
+[node name="Mycelial Shelf" type="Node3D" unique_id=457986901]
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ddg62"]
-points = PackedVector3Array(-1.3272809, 1.2907544, 0.09727382, -2.3141017, 1.158807, 0.23534864, -1.3983468, 1.2741352, -0.14829698, -1.2900559, 1.2319624, 0.19954638, -2.3141017, 1.158807, 0.23534864, -0.97031075, 1.1816497, -0.19535382, -2.3391237, 1.0650908, 0.44536728, -2.3444562, 0.8148989, -0.30492634, -0.9592355, 1.0835495, 0.20519932, -2.3391237, 1.0650908, 0.44536728, -1.0035363, 0.051068887, -1.376042, -1.0046642, 0.10480432, 1.3370748, -2.3444562, 0.8148989, -0.30492634, -0.95062155, 1.124979, -0.21983719, -2.3173833, 0.73378336, 0.5981641, -1.0286608, 0.020612082, -1.3830153, -0.9710284, 0.013023716, 1.3400487, -2.3391237, 1.0650908, 0.44536728, -0.9838472, 0.022252852, -1.3771701, -1.0046642, 0.10480432, 1.3370748, -2.3477378, 0.035994306, -0.52699435, -0.9710284, 0.013023716, 1.3400487, -2.3454814, 0.06286193, 0.5486846, -0.9838472, 0.022252852, -1.3771701, -0.9710284, 0.013023716, 1.3400487, -2.3477378, 0.035994306, -0.52699435, -0.96620893, 0.025329296, -1.3516356, -1.8694527, 0.020919725, 1.1229542, -1.3233842, 0.024098618, -1.3105137, -0.9710284, 0.013023716, 1.3400487, -2.3454814, 0.06286193, 0.5486846, -0.9838472, 0.022252852, -1.3771701, -0.9710284, 0.013023716, 1.3400487, -2.3477378, 0.035994306, -0.52699435, -0.96620893, 0.025329296, -1.3516356, -1.8694527, 0.020919725, 1.1229542, -1.0286608, 0.020612082, -1.3830153, -0.9710284, 0.013023716, 1.3400487, -2.3477378, 0.035994306, -0.52699435, -1.0259945, 0.008203753, -1.3455852)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_0d7v2"]
-points = PackedVector3Array(0.13752986, 1.3186171, -0.3789152, -1.2492417, 1.2679824, 0.0549086, 0.13752986, 1.3186171, -0.3789152, 0.08210907, 1.2379038, 0.22855453, -1.2492417, 1.2679824, 0.0549086, 0.13752986, 1.3186171, -0.3789152, -1.0046642, 0.10480432, 1.3370748, -1.2170417, 0.035071272, -1.3174869, 0.14241381, 1.1814318, 0.27157345, -1.2449348, 1.2334493, 0.12899324, 0.12749295, 1.1968781, -0.49505097, -0.77203363, 0.013331362, 1.4137808, -1.2360132, 0.027687805, -1.2958492, 0.13752986, 1.3186171, -0.3789152, -1.2127343, 0.014664388, 1.2934918, -1.0286608, 0.020612082, -1.3830153, 0.12401939, 0.040301427, 1.0864469, -1.2492417, 1.2679824, 0.0549086, 0.10730375, 0.04245494, -1.1017258, -0.77203363, 0.013331362, 1.4137808, -1.2170417, 0.035071272, -1.3174869, 0.13987589, 0.05988813, 1.0401977, -1.2127343, 0.014664388, 1.2934918, -0.9838472, 0.022252852, -1.3771701, 0.12401939, 0.040301427, 1.0864469, -1.2360132, 0.027687805, -1.2958492, 0.10672692, 0.024611559, -1.0918813, -1.2127343, 0.014664388, 1.2934918, -1.0286608, 0.020612082, -1.3830153, 0.11859715, 0.01835612, 1.0826527, -1.2127343, 0.014664388, 1.2934918, 0.10672692, 0.024611559, -1.0918813, -0.77203363, 0.013331362, 1.4137808, -1.219913, 0.010767357, -1.3067194, 0.10672692, 0.024611559, -1.0918813, -1.2127343, 0.014664388, 1.2934918, -1.0286608, 0.020612082, -1.3830153, 0.11859715, 0.01835612, 1.0826527, -1.219913, 0.010767357, -1.3067194, 0.08307676, 0, -0.99887)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_u1xvi"]
-points = PackedVector3Array(1.2329365, 1.4750143, -0.12650584, -0.14766932, 1.2148241, 0.20996769, 0.84156156, 1.4736043, -0.46961913, 1.2161187, 1.4179528, 0.08828129, -0.13538922, 1.243499, -0.117148146, 1.225553, 1.3888578, -0.5124843, -0.07225155, 1.2218101, 0.26570258, -0.03226427, 1.2770964, -0.41903716, 1.2491392, 1.4440577, -0.036372416, -0.14766932, 1.2148241, 0.20996769, 1.2436014, 1.3391771, -0.5510424, 0.954621, 0.039378595, 1.2279633, -0.14868207, 1.0785247, -0.47956622, 1.2436014, 1.3391771, -0.5510424, 0.16678199, 0.010460013, 1.1521803, 0.30146587, 0.039275847, -1.2270396, 1.0448635, 0.011280399, 1.1583331, -0.14766932, 1.2148241, 0.20996769, 1.075115, 0.0278931, -0.9922045, 0.7828016, 0.019381702, 1.230527, -0.14866926, 0.048402734, -0.93108565, 1.230373, 0.013536459, 0.5666301, 0.16678199, 0.010460013, 1.1521803, 0.9065257, 0.026970066, -1.1558713, 0.954416, 0.018663866, 1.2308347, -0.14866926, 0.048402734, -0.93108565, 1.075115, 0.0278931, -0.9922045, 0.16678199, 0.010460013, 1.1521803, 0.2380142, 0.023073237, -1.2049918, 1.0448635, 0.011280399, 1.1583331, -0.1331202, 0.02286824, 0.58483255, 0.9065257, 0.026970066, -1.1558713, 0.954416, 0.018663866, 1.2308347, -0.14866926, 0.048402734, -0.93108565, 1.2397047, 0.020407185, -0.46582484, 0.16678199, 0.010460013, 1.1521803, 0.30661893, 0.025329296, -1.2234505, 1.0180984, 0.009947272, 1.1866364, -0.13203081, 0.023175884, -0.84227896, 1.075115, 0.0278931, -0.9922045)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_tygyo"]
-points = PackedVector3Array(2.333586, 2.6533313, 0.03867021, 1.9295464, 2.6113892, 0.22399083, 1.933648, 2.289388, -1.3871177, 2.3448663, 2.5318117, 0.45290393, 1.8005407, 2.5597048, -0.3278208, 2.314512, 2.2506244, -1.3402532, 2.042144, 2.3255873, 0.77659726, 1.8120258, 2.2177064, -1.4255732, 2.3448663, 2.5318117, 0.45290393, 1.7240398, 2.412753, 0.4554164, 2.333791, 2.1065958, -1.4649518, 2.2505221, 1.4789113, 1.497357, 1.7689556, 2.193095, -1.4147031, 2.3417897, 2.2874393, -1.1952502, 1.92647, 1.5538868, 1.4293677, 1.9715908, 2.1249006, -1.5044328, 2.3058982, 1.4480315, 1.4797188, 0.95082647, 1.4552225, -0.3998864, 2.3409693, 1.8777593, -1.5141749, 2.205606, 1.4150879, 1.534377, 0.9753355, 0.055478554, -1.0417352, 2.3495836, 1.1236205, 1.4151134, 0.954416, 0.018663866, 1.2308347, 2.3393285, 1.62344, -1.4826926, 2.3495836, 1.1236205, 1.4151134, 0.9753355, 0.055478554, -1.0417352, 2.3350215, 0.8265896, -1.318513, 0.954416, 0.018663866, 1.2308347, 1.0025108, 0.025534494, -1.0598862, 2.3495836, 1.1236205, 1.4151134, 0.954416, 0.018663866, 1.2308347, 2.3350215, 0.8265896, -1.318513, 0.954416, 0.018663866, 1.2308347, 1.0025108, 0.025534494, -1.0598862, 2.3235364, 0.5461716, 0.39042652, 0.954416, 0.018663866, 1.2308347, 1.0025108, 0.025534494, -1.0598862, 1.0180984, 0.009947272, 1.1866364, 0.9977936, 0.023278434, -1.0074842, 1.075115, 0.0278931, -0.9922045)
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_c13jy"]
-points = PackedVector3Array(2.3670168, 2.6504598, -0.06932263, 2.0536296, 2.6410253, 0.23516856, 2.080702, 2.2402673, -1.4286498, 2.4915102, 2.4524393, 0.49920437, 2.050553, 2.642666, -0.31110552, 2.5413485, 2.1916595, -1.2227331, 2.1233623, 1.9407755, 1.1575124, 2.0710626, 2.1617153, -1.4945883, 3.0112243, 2.0747035, 0.28713474, 2.0628588, 2.5441175, 0.46992695, 2.4022932, 2.1067495, -1.4361358, 2.3705037, 1.5439012, 1.432444, 2.0710626, 2.1617153, -1.4945883, 3.1839154, 1.7558042, -0.3367427, 2.0667558, 1.515316, 1.4781805, 2.0710626, 2.1617153, -1.4945883, 2.773723, 1.3813336, 1.2105297, 2.0536296, 2.6410253, 0.23516856, 2.7821314, 1.6331309, -1.2479601, 2.205606, 1.4150879, 1.534377, 2.0608077, 1.9632847, -1.5277113, 3.276414, 1.3384148, 0.20478857, 2.0667558, 1.515316, 1.4781805, 2.680609, 0.19576445, -1.2044796, 2.6836855, 1.0791146, 1.2972854, 2.2306275, 0.86135334, -1.3053869, 2.923648, 0.36507156, -1.0289171, 2.205606, 1.4150879, 1.534377, 2.5942633, 0.16284648, -1.2046845, 2.790336, 0.61452, 0.99230725, 2.3235364, 0.5461716, 0.39042652, 2.680609, 0.19576445, -1.2044796, 2.6465633, 0.42742085, 0.9409307, 2.461566, 0.19996892, -1.1640755, 2.9049845, 0.16192365, -0.466184, 2.6465633, 0.42742085, 0.9409307, 2.5942633, 0.16284648, -1.2046845, 2.6847112, 0.41829404, 0.9005266, 2.54463, 0.1513612, -1.146027, 2.689223, 0.1317745, -1.1277734)
-
-[node name="Mycelial Shelf" type="Node3D" unique_id=1481833778]
-
-[node name="Bio-Lume Trail" type="Node3D" parent="." unique_id=2131199510]
+[node name="Bio-Lume Trail" type="Node3D" parent="." unique_id=1525960381]
 
 [node name="Trail Lume 1" type="Node3D" parent="Bio-Lume Trail" unique_id=1683645195 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.8024682, 0, -0.407486, 0, 0.9, 0, 0.407486, 0, 0.8024682, 23.840834, 8.386446, -43.84814)
 
-[node name="Trail Lume 2" type="Node3D" parent="Bio-Lume Trail" unique_id=2133577157 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 2" type="Node3D" parent="Bio-Lume Trail" unique_id=540849900 instance=ExtResource("1_5vecf")]
 transform = Transform3D(-0.6797229, 0, -0.5103693, 0, 0.85, 0, 0.5103693, 0, -0.6797229, 21.350327, 10.210627, -51.001453)
 
-[node name="Trail Lume 3" type="Node3D" parent="Bio-Lume Trail" unique_id=1004071803 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 3" type="Node3D" parent="Bio-Lume Trail" unique_id=2117564355 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.5240997, 0, -0.8516569, 0, 1, 0, 0.8516569, 0, 0.5240997, 16.404081, 10.344268, -51.65272)
 
-[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 3" unique_id=1027576850 groups=["blue_refuge"]]
+[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 3" unique_id=1287059287 groups=["blue_refuge"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3000002, 0)
 light_color = Color(0.62, 0.48, 1, 1)
 light_energy = 3.0
@@ -57,13 +35,13 @@ light_specular = 0.3
 omni_range = 3.8
 omni_attenuation = 1.2
 
-[node name="Trail Lume 4" type="Node3D" parent="Bio-Lume Trail" unique_id=1394704691 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 4" type="Node3D" parent="Bio-Lume Trail" unique_id=770406839 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.11856759, 0, -0.89215565, 0, 0.9, 0, 0.89215565, 0, 0.11856759, 9.319637, 10.592242, -45.082123)
 
-[node name="Trail Lume 5" type="Node3D" parent="Bio-Lume Trail" unique_id=1596949124 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 5" type="Node3D" parent="Bio-Lume Trail" unique_id=308336179 instance=ExtResource("1_5vecf")]
 transform = Transform3D(-0.97651905, 0, 0.60738, 0, 1.15, 0, -0.60738, 0, -0.97651905, 1.7476437, 10.98203, -50.283817)
 
-[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 5" unique_id=1812827333 groups=["blue_refuge"]]
+[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 5" unique_id=1712106936 groups=["blue_refuge"]]
 transform = Transform3D(0.86956525, 0, 0, 0, 0.86956525, 0, 0, 0, 0.86956525, 0, 1.2999992, 0)
 light_color = Color(0.62, 0.48, 1, 1)
 light_energy = 3.0
@@ -71,16 +49,16 @@ light_specular = 0.3
 omni_range = 3.8
 omni_attenuation = 1.2
 
-[node name="Trail Lume 6" type="Node3D" parent="Bio-Lume Trail" unique_id=611796174 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 6" type="Node3D" parent="Bio-Lume Trail" unique_id=336561291 instance=ExtResource("1_5vecf")]
 transform = Transform3D(-0.3623688, 0, 0.9320348, 0, 1, 0, -0.9320348, 0, -0.3623688, -2.3847554, 11.769437, -43.17536)
 
 [node name="Trail Sprout 6" type="Node3D" parent="Bio-Lume Trail" unique_id=621174539 instance=ExtResource("2_b4bh1")]
 transform = Transform3D(0.22294736, 0, -0.39088935, 0, 0.45, 0, 0.39088935, 0, 0.22294736, -2.1436138, 11.669641, -42.51151)
 
-[node name="Trail Lume 7" type="Node3D" parent="Bio-Lume Trail" unique_id=2052470229 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 7" type="Node3D" parent="Bio-Lume Trail" unique_id=1809066300 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.16156352, 0, -1.239515, 0, 1.25, 0, 1.239515, 0, 0.16156352, -8.152855, 12.392189, -48.502277)
 
-[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 7" unique_id=862319836 groups=["blue_refuge"]]
+[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 7" unique_id=260342612 groups=["blue_refuge"]]
 transform = Transform3D(0.8000001, 0, 0, 0, 0.8000001, 0, 0, 0, 0.8000001, 0, 1.2999992, 0)
 light_color = Color(0.62, 0.48, 1, 1)
 light_energy = 3.0
@@ -88,25 +66,25 @@ light_specular = 0.3
 omni_range = 3.8
 omni_attenuation = 1.2
 
-[node name="Trail Sprout 7" type="Node3D" parent="Bio-Lume Trail" unique_id=1226016181 instance=ExtResource("2_b4bh1")]
+[node name="Trail Sprout 7" type="Node3D" parent="Bio-Lume Trail" unique_id=948223445 instance=ExtResource("2_b4bh1")]
 transform = Transform3D(0.48412532, 0, -0.2864069, 0, 0.5625, 0, 0.2864069, 0, 0.48412532, -7.5186896, 11.909488, -49.35711)
 
-[node name="Trail Lume 8" type="Node3D" parent="Bio-Lume Trail" unique_id=1413910048 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 8" type="Node3D" parent="Bio-Lume Trail" unique_id=973041966 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.66197497, 0, 0.8785153, 0, 1.1, 0, -0.8785153, 0, 0.66197497, -10.41433, 12.938017, -41.487045)
 
-[node name="Trail Sprout 8" type="Node3D" parent="Bio-Lume Trail" unique_id=2038407695 instance=ExtResource("2_b4bh1")]
+[node name="Trail Sprout 8" type="Node3D" parent="Bio-Lume Trail" unique_id=1866103992 instance=ExtResource("2_b4bh1")]
 transform = Transform3D(0.0798242, 0, -0.48852134, 0, 0.495, 0, 0.48852134, 0, 0.0798242, -11.370049, 13.057516, -40.635857)
 
-[node name="Trail Lume 9" type="Node3D" parent="Bio-Lume Trail" unique_id=2050917025 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 9" type="Node3D" parent="Bio-Lume Trail" unique_id=1887337536 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.6133836, 0, -1.0313877, 0, 1.2, 0, 1.0313877, 0, 0.6133836, -14.089808, 13.35992, -47.431522)
 
-[node name="Trail Sprout 9" type="Node3D" parent="Bio-Lume Trail" unique_id=2039200904 instance=ExtResource("2_b4bh1")]
+[node name="Trail Sprout 9" type="Node3D" parent="Bio-Lume Trail" unique_id=2119662454 instance=ExtResource("2_b4bh1")]
 transform = Transform3D(-0.48644558, 0, 0.23445839, 0, 0.54, 0, -0.23445839, 0, -0.48644558, -14.595708, 13.406229, -48.06952)
 
-[node name="Trail Lume 10" type="Node3D" parent="Bio-Lume Trail" unique_id=563150667 instance=ExtResource("1_5vecf")]
+[node name="Trail Lume 10" type="Node3D" parent="Bio-Lume Trail" unique_id=375711999 instance=ExtResource("1_5vecf")]
 transform = Transform3D(0.22837463, 0, -1.3812476, 0, 1.4, 0, 1.3812476, 0, 0.22837463, -15.288611, 13.889977, -40.621407)
 
-[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 10" unique_id=722271948 groups=["blue_refuge"]]
+[node name="Refuge Light" type="OmniLight3D" parent="Bio-Lume Trail/Trail Lume 10" unique_id=2013888125 groups=["blue_refuge"]]
 transform = Transform3D(0.7142858, 0, 7.450581e-09, 0, 0.71428573, 0, -7.450581e-09, 0, 0.7142858, 0, 1.3000002, 0)
 light_color = Color(0.62, 0.48, 1, 1)
 light_energy = 3.0
@@ -114,7 +92,7 @@ light_specular = 0.3
 omni_range = 3.8
 omni_attenuation = 1.2
 
-[node name="Trail Sprout 10" type="Node3D" parent="Bio-Lume Trail" unique_id=854947070 instance=ExtResource("2_b4bh1")]
+[node name="Trail Sprout 10" type="Node3D" parent="Bio-Lume Trail" unique_id=186581052 instance=ExtResource("2_b4bh1")]
 transform = Transform3D(-0.33293644, 0, 0.5348396, 0, 0.63, 0, -0.5348396, 0, -0.33293644, -15.201399, 13.855418, -39.92683)
 
 [node name="Trail Rock 1" type="Node3D" parent="Bio-Lume Trail" unique_id=219591022 instance=ExtResource("3_p8quv")]
@@ -126,37 +104,37 @@ transform = Transform3D(0.61006683, 0, -0.43625504, 0, 0.75, 0, 0.43625504, 0, 0
 [node name="Trail Rock 2" type="Node3D" parent="Bio-Lume Trail" unique_id=1084872408 instance=ExtResource("4_pr5fd")]
 transform = Transform3D(-4.990263, 0, 0.31189162, 0, 4.5, 0, -0.14035124, 0, -2.2456183, 14.609817, 9.50273, -55.006927)
 
-[node name="Trail Rock 3" type="Node3D" parent="Bio-Lume Trail" unique_id=716374938 instance=ExtResource("3_p8quv")]
+[node name="Trail Rock 3" type="Node3D" parent="Bio-Lume Trail" unique_id=494517449 instance=ExtResource("3_p8quv")]
 transform = Transform3D(2.1538556, 0, 0.44822595, 0, 2.29502, 0, -0.44822595, 0, 2.1538556, 11.316835, 8.546868, -42.39727)
 
-[node name="Trail Rock 4" type="Node3D" parent="Bio-Lume Trail" unique_id=552283638 instance=ExtResource("3_p8quv")]
+[node name="Trail Rock 4" type="Node3D" parent="Bio-Lume Trail" unique_id=1012188570 instance=ExtResource("3_p8quv")]
 transform = Transform3D(1.702636, 0, 2.4700265, 0, 3.5649548, 0, -2.4700265, 0, 1.702636, 4.783652, 9.007101, -53.78675)
 
 [node name="Rock Fungi 4" type="Node3D" parent="Bio-Lume Trail" unique_id=972137310 instance=ExtResource("6_0d7v2")]
 transform = Transform3D(-0.42565894, 0, -0.6175066, 0, 0.75, 0, 0.6175066, 0, -0.42565894, 5.003305, 9.915546, -52.505444)
 
-[node name="Trail Rock 5" type="Node3D" parent="Bio-Lume Trail" unique_id=1710684410 instance=ExtResource("4_pr5fd")]
+[node name="Trail Rock 5" type="Node3D" parent="Bio-Lume Trail" unique_id=591557997 instance=ExtResource("4_pr5fd")]
 transform = Transform3D(-5.393194, 0, -1.078637, 0, 4.95, 0, 0.48538664, 0, -2.4269373, -0.34853184, 9.1559515, -53.116173)
 
-[node name="Trail Rock 6" type="Node3D" parent="Bio-Lume Trail" unique_id=478361086 instance=ExtResource("3_p8quv")]
+[node name="Trail Rock 6" type="Node3D" parent="Bio-Lume Trail" unique_id=1403706396 instance=ExtResource("3_p8quv")]
 transform = Transform3D(-1.9661546, 0, -1.7012454, 0, 3.0288448, 0, 1.7012454, 0, -1.9661546, 0.024105191, 10.184318, -41.054928)
 
-[node name="Trail Rock 7" type="Node3D" parent="Bio-Lume Trail" unique_id=765887017 instance=ExtResource("3_p8quv")]
+[node name="Trail Rock 7" type="Node3D" parent="Bio-Lume Trail" unique_id=146796932 instance=ExtResource("3_p8quv")]
 transform = Transform3D(1.3135656, 0, 2.9179695, 0, 3.7527478, 0, -2.9179695, 0, 1.3135656, -7.2806797, 10.041879, -51.54154)
 
-[node name="Rock Fungi 7" type="Node3D" parent="Bio-Lume Trail" unique_id=1767494031 instance=ExtResource("4_h81w6")]
+[node name="Rock Fungi 7" type="Node3D" parent="Bio-Lume Trail" unique_id=2132056717 instance=ExtResource("4_h81w6")]
 transform = Transform3D(-0.30786678, 0, -0.68389916, 0, 0.75, 0, 0.68389916, 0, -0.30786678, -7.0035625, 11.072012, -50.27142)
 
-[node name="Trail Rock 8" type="Node3D" parent="Bio-Lume Trail" unique_id=509160123 instance=ExtResource("3_p8quv")]
+[node name="Trail Rock 8" type="Node3D" parent="Bio-Lume Trail" unique_id=977762169 instance=ExtResource("3_p8quv")]
 transform = Transform3D(1.8277924, 0, -0.8118959, 0, 2.5137582, 0, 0.8118959, 0, 1.8277924, -8.006887, 11.460295, -38.919918)
 
-[node name="Gate Spire 9" type="Node3D" parent="Bio-Lume Trail" unique_id=1182155403 instance=ExtResource("3_p8quv")]
+[node name="Gate Spire 9" type="Node3D" parent="Bio-Lume Trail" unique_id=87498362 instance=ExtResource("3_p8quv")]
 transform = Transform3D(3.8311427, 0, -2.163873, 0, 5.1294627, 0, 2.163873, 0, 3.8311427, -13.634873, 11.63375, -49.292088)
 
-[node name="Rock Fungi 9" type="Node3D" parent="Bio-Lume Trail" unique_id=336900685 instance=ExtResource("4_h81w6")]
+[node name="Rock Fungi 9" type="Node3D" parent="Bio-Lume Trail" unique_id=1006982490 instance=ExtResource("4_h81w6")]
 transform = Transform3D(-0.78364277, 0, 0.4426104, 0, 0.9, 0, -0.4426104, 0, -0.78364277, -13.420605, 13.144193, -47.7065)
 
-[node name="Gate Spire 10" type="Node3D" parent="Bio-Lume Trail" unique_id=599310538 instance=ExtResource("3_p8quv")]
+[node name="Gate Spire 10" type="Node3D" parent="Bio-Lume Trail" unique_id=582458309 instance=ExtResource("3_p8quv")]
 transform = Transform3D(-2.4439006, 0, -3.166599, 0, 5.252334, 0, 3.166599, 0, -2.4439006, -12.295695, 12.545384, -39.38216)
 
 [node name="Rock Fungi 10" type="Node3D" parent="Bio-Lume Trail" unique_id=1759929135 instance=ExtResource("7_u1xvi")]
@@ -165,131 +143,89 @@ transform = Transform3D(0.5498776, 0, 0.71248484, 0, 0.9, 0, -0.71248484, 0, 0.5
 [node name="Trail Azure Gill 33" type="Node3D" parent="Bio-Lume Trail" unique_id=933253483 instance=ExtResource("8_tygyo")]
 transform = Transform3D(-0.043094054, 0, 0.8989676, 0, 0.9, 0, -0.8989676, 0, -0.043094054, -4.7391014, 12.082593, -42.238224)
 
-[node name="Trail Azure Gill 37" type="Node3D" parent="Bio-Lume Trail" unique_id=664108293 instance=ExtResource("8_tygyo")]
+[node name="Trail Azure Gill 37" type="Node3D" parent="Bio-Lume Trail" unique_id=547138174 instance=ExtResource("8_tygyo")]
 transform = Transform3D(-0.6767068, 0, 0.4266942, 0, 0.8, 0, -0.4266942, 0, -0.6767068, -9.923338, 12.230821, -48.325657)
 
-[node name="Cremini Clearing" type="Node3D" parent="." unique_id=1250255086]
+[node name="Cremini Clearing" type="Node3D" parent="." unique_id=2109152139]
 
-[node name="Mycelium Holds The Powder Back" type="Marker3D" parent="Cremini Clearing" unique_id=1358608325 groups=["powder_clear"]]
+[node name="Mycelium Holds The Powder Back" type="Marker3D" parent="Cremini Clearing" unique_id=1945006443 groups=["powder_clear"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 13.778763, -44)
 metadata/radius = 9.0
 metadata/strength = 0.85
 
-[node name="Fallen Fungal Trunk" type="StaticBody3D" parent="Cremini Clearing" unique_id=947623433]
-transform = Transform3D(-0.83890724, -0.00952574, -0.54419106, -0.011354206, 0.99993557, 0, 0.544156, 0.0061788573, -0.8389613, -24.231428, 13.3926525, -43.59583)
+[node name="Trunk Fragment 1" type="Node3D" parent="Cremini Clearing" unique_id=1360383821 instance=ExtResource("9_c13jy")]
+transform = Transform3D(1.7859628, -0.22671324, -1.431411, 0, 2.2716832, -0.3597993, 1.4492537, 0.27938616, 1.7639747, -28.036617, 14.370697, -44.127686)
 
-[node name="Trunk" type="Node3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=1360383821 instance=ExtResource("9_c13jy")]
-transform = Transform3D(6.6, 0, 0, 0, 6.6, 0, 0, 0, 6.6, 0, 0, 0)
+[node name="Fragment Brackets 1" type="Node3D" parent="Cremini Clearing" unique_id=2055780695 instance=ExtResource("4_h81w6")]
+transform = Transform3D(-0.31418929, 0, -0.4504476, 0, 0.54919755, 0, 0.4504476, 0, -0.31418929, -28.618053, 14.846673, -43.396484)
 
-[node name="Hull 1" type="CollisionShape3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=480873572]
-shape = SubResource("ConvexPolygonShape3D_h81w6")
+[node name="Trunk Fragment 2" type="Node3D" parent="Cremini Clearing" unique_id=765984377 instance=ExtResource("9_c13jy")]
+transform = Transform3D(1.4745946, 0.21461993, -1.0097075, 0, 1.7606657, 0.37424105, 1.0322648, -0.30658546, 1.4423712, -22.03095, 13.516529, -42.20363)
 
-[node name="Hull 2" type="CollisionShape3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=1237859100]
-shape = SubResource("ConvexPolygonShape3D_ddg62")
+[node name="Fragment Brackets 2" type="Node3D" parent="Cremini Clearing" unique_id=1363721045 instance=ExtResource("4_h81w6")]
+transform = Transform3D(0.2730776, 0, -0.4102857, 0, 0.49285468, 0, 0.4102857, 0, 0.2730776, -21.577396, 13.641053, -41.71002)
 
-[node name="Hull 3" type="CollisionShape3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=1193486676]
-shape = SubResource("ConvexPolygonShape3D_0d7v2")
+[node name="Trunk Fragment 3" type="Node3D" parent="Cremini Clearing" unique_id=1156357363 instance=ExtResource("9_c13jy")]
+transform = Transform3D(0.84413147, 0.34177274, 1.1919032, 0, 1.4418925, -0.41345602, -1.2399362, 0.23267417, 0.8114312, -25.562088, 13.4518175, -40.895546)
 
-[node name="Hull 4" type="CollisionShape3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=2115916326]
-shape = SubResource("ConvexPolygonShape3D_u1xvi")
+[node name="Fragment Brackets 3" type="Node3D" parent="Cremini Clearing" unique_id=620786668 instance=ExtResource("4_h81w6")]
+transform = Transform3D(-0.4211348, 0, 0.024177415, 0, 0.42182824, 0, -0.024177415, 0, -0.4211348, -25.430695, 13.591447, -40.325916)
 
-[node name="Hull 5" type="CollisionShape3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=1520602672]
-shape = SubResource("ConvexPolygonShape3D_tygyo")
+[node name="Trunk Fragment 4" type="Node3D" parent="Cremini Clearing" unique_id=1525703973 instance=ExtResource("9_c13jy")]
+transform = Transform3D(-1.5726732, 0.035884093, -0.29225248, 0, 1.5880738, 0.19499096, 0.29444724, 0.19166066, -1.5609508, -18.583317, 13.490081, -44.00469)
 
-[node name="Hull 6" type="CollisionShape3D" parent="Cremini Clearing/Fallen Fungal Trunk" unique_id=1528849697]
-shape = SubResource("ConvexPolygonShape3D_c13jy")
+[node name="Fragment Brackets 4" type="Node3D" parent="Cremini Clearing" unique_id=1944895998 instance=ExtResource("4_h81w6")]
+transform = Transform3D(0.4366509, 0, -0.36466032, 0, 0.5688947, 0, 0.36466032, 0, 0.4366509, -18.014986, 13.623279, -43.487392)
 
-[node name="Wild Cremini 1" type="Node3D" parent="Cremini Clearing" unique_id=847796491 groups=["resource_pickup", "wild_cremini"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.6907, 13.697145, -43.799683)
+[node name="Wild Cremini 1" type="Node3D" parent="Cremini Clearing" unique_id=1929726392 groups=["resource_pickup", "wild_cremini"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.961843, 13.675174, -43.938526)
 script = ExtResource("6_ddg62")
-caps = 5
 
 [node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 1" unique_id=1197143319 instance=ExtResource("11_n012y")]
-transform = Transform3D(0.41673216, 0, -0.79770565, 0, 0.9, 0, 0.79770565, 0, 0.41673216, 0, 0, 0)
+transform = Transform3D(0.8439156, 0, -0.39062414, 0, 0.9299359, 0, 0.39062414, 0, 0.8439156, 0, 0, 0)
 
-[node name="Wild Cremini 2" type="Node3D" parent="Cremini Clearing" unique_id=1168859739 groups=["resource_pickup", "wild_cremini"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.457054, 13.707748, -42.296352)
+[node name="Wild Cremini 2" type="Node3D" parent="Cremini Clearing" unique_id=1185051586 groups=["resource_pickup", "wild_cremini"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.198511, 13.749156, -44.474545)
 script = ExtResource("6_ddg62")
 caps = 3
 
 [node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 2" unique_id=1408072545 instance=ExtResource("12_u8ecd")]
-transform = Transform3D(-0.67452496, 0, 0.430135, 0, 0.8, 0, -0.430135, 0, -0.67452496, 0, 0, 0)
+transform = Transform3D(-0.69081205, 0, -0.46127006, 0, 0.8306572, 0, 0.46127006, 0, -0.69081205, 0, 0, 0)
 
-[node name="Wild Cremini 3" type="Node3D" parent="Cremini Clearing" unique_id=761296090 groups=["resource_pickup", "wild_cremini"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.243814, 13.621127, -41.375763)
+[node name="Wild Cremini 3" type="Node3D" parent="Cremini Clearing" unique_id=1763090894 groups=["resource_pickup", "wild_cremini"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.240578, 13.697131, -41.72896)
 script = ExtResource("6_ddg62")
 caps = 3
 
-[node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 3" unique_id=1329554026 instance=ExtResource("12_u8ecd")]
-transform = Transform3D(-0.22384195, 0, 0.7680461, 0, 0.8, 0, -0.7680461, 0, -0.22384195, 0, 0, 0)
+[node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 3" unique_id=980555695 instance=ExtResource("12_u8ecd")]
+transform = Transform3D(0.7510835, 0, 0.2693163, 0, 0.7979083, 0, -0.2693163, 0, 0.7510835, 0, 0, 0)
 
-[node name="Wild Cremini 4" type="Node3D" parent="Cremini Clearing" unique_id=1368361112 groups=["resource_pickup", "wild_cremini"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.973986, 13.654112, -47.391346)
-script = ExtResource("6_ddg62")
-caps = 5
+[node name="Basalt Ledge" type="Node3D" parent="Cremini Clearing" unique_id=508080775 instance=ExtResource("4_pr5fd")]
+transform = Transform3D(-1.2845234, 0, -0.7745964, 0, 0.6088993, 0, 0.73155594, 0, -1.2131488, -27.876675, 14.271698, -39.59068)
 
-[node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 4" unique_id=178205061 instance=ExtResource("11_n012y")]
-transform = Transform3D(0.8924429, 0, 0.11638548, 0, 0.9, 0, -0.11638548, 0, 0.8924429, 0, 0, 0)
+[node name="@Node3D@282" type="Node3D" parent="Cremini Clearing" unique_id=738360228 instance=ExtResource("4_pr5fd")]
+transform = Transform3D(-1.216779, 0, -0.28626722, 0, 0.56130725, 0, 0.28207806, 0, -1.198973, -23.765846, 13.946369, -39.272736)
 
-[node name="Wild Cremini 5" type="Node3D" parent="Cremini Clearing" unique_id=25680005 groups=["resource_pickup", "wild_cremini"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.760748, 13.63954, -46.470753)
-script = ExtResource("6_ddg62")
-caps = 5
+[node name="@Node3D@283" type="Node3D" parent="Cremini Clearing" unique_id=40765696 instance=ExtResource("4_pr5fd")]
+transform = Transform3D(0.17797357, 0, 1.3886416, 0, 0.6438284, 0, -1.2479773, 0, 0.1599455, -19.297249, 13.76512, -40.435333)
 
-[node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 5" unique_id=1841394589 instance=ExtResource("11_n012y")]
-transform = Transform3D(0.7467672, 0, 0.5023333, 0, 0.9, 0, -0.5023333, 0, 0.7467672, 0, 0, 0)
+[node name="@Node3D@284" type="Node3D" parent="Cremini Clearing" unique_id=73242541 instance=ExtResource("4_pr5fd")]
+transform = Transform3D(1.0387142, 0, -0.36203974, 0, 0.47492242, 0, 0.35417292, 0, 1.0161437, -29.462236, 14.634939, -42.364845)
 
-[node name="Wild Cremini 6" type="Node3D" parent="Cremini Clearing" unique_id=1911978462 groups=["resource_pickup", "wild_cremini"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.885406, 13.694792, -45.264465)
-script = ExtResource("6_ddg62")
-caps = 3
+[node name="Rim Spire" type="Node3D" parent="Cremini Clearing" unique_id=68428375 instance=ExtResource("3_p8quv")]
+transform = Transform3D(0.69999963, 0, -0.0007382121, 0, 0.91, 0, 0.0007382121, 0, 0.69999963, -29.537708, 14.436183, -39.816452)
 
-[node name="Cluster" type="Node3D" parent="Cremini Clearing/Wild Cremini 6" unique_id=1350857542 instance=ExtResource("12_u8ecd")]
-transform = Transform3D(-0.7920005, 0, 0.11285088, 0, 0.8, 0, -0.11285088, 0, -0.7920005, 0, 0, 0)
+[node name="@Node3D@285" type="Node3D" parent="Cremini Clearing" unique_id=810862207 instance=ExtResource("3_p8quv")]
+transform = Transform3D(0.543607, 0, 0.08361464, 0, 0.715, 0, -0.08361464, 0, 0.543607, -17.718111, 13.887115, -40.094265)
 
-[node name="Threadcaps North" type="Node3D" parent="Cremini Clearing" unique_id=470318255 instance=ExtResource("13_bv6hg")]
-transform = Transform3D(1.409539, 0, 0.5130302, 0, 1.5, 0, -0.5130302, 0, 1.409539, -24.6, 14.440378, -49.4)
+[node name="@Node3D@286" type="Node3D" parent="Cremini Clearing" unique_id=306542396 instance=ExtResource("3_p8quv")]
+transform = Transform3D(0.44859624, 0, 0.035516314, 0, 0.585, 0, -0.035516314, 0, 0.44859624, -25.851448, 14.643205, -38.41235)
 
-[node name="Threadcaps Wall" type="Node3D" parent="Cremini Clearing" unique_id=1573174082 instance=ExtResource("13_bv6hg")]
-transform = Transform3D(-0.95262796, 0, -0.54999995, 0, 1.1, 0, 0.54999995, 0, -0.95262796, -18.9, 14.1491, -48.4)
+[node name="Puffballs" type="Node3D" parent="Cremini Clearing" unique_id=1165732371 instance=ExtResource("13_5vecf")]
+transform = Transform3D(0.58463097, 0, -0.4697942, 0, 0.75, 0, 0.4697942, 0, 0.58463097, -26.552862, 13.643526, -42.553368)
 
-[node name="Azure Gills West" type="Node3D" parent="Cremini Clearing" unique_id=295218971 instance=ExtResource("8_tygyo")]
-transform = Transform3D(-0.65000004, 0, 1.1258329, 0, 1.3, 0, -1.1258329, 0, -0.65000004, -28.9, 14.890621, -46.3)
+[node name="@Node3D@287" type="Node3D" parent="Cremini Clearing" unique_id=1248727961 instance=ExtResource("13_5vecf")]
+transform = Transform3D(-0.34360737, 0, 0.49186787, 0, 0.6, 0, -0.49186787, 0, -0.34360737, -22.667805, 13.61998, -40.574394)
 
-[node name="Azure Gills South" type="Node3D" parent="Cremini Clearing" unique_id=463642130 instance=ExtResource("8_tygyo")]
-transform = Transform3D(0.4999999, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.4999999, -21, 13.996068, -39.4)
-
-[node name="Bloom At The Break" type="Node3D" parent="Cremini Clearing" unique_id=2014170262 instance=ExtResource("7_u1xvi")]
-transform = Transform3D(0.3105829, 0, 1.159111, 0, 1.2, 0, -1.159111, 0, 0.3105829, -18.522955, 14.029093, -46.225864)
-
-[node name="Bloom On The Rot" type="Node3D" parent="Cremini Clearing" unique_id=1804961783 instance=ExtResource("7_u1xvi")]
-transform = Transform3D(-0.7517541, 0, 0.27361616, 0, 0.8, 0, -0.27361616, 0, -0.7517541, -24.502256, 13.637196, -44.969692)
-
-[node name="Brackets On The Trunk" type="Node3D" parent="Cremini Clearing" unique_id=1132572088 instance=ExtResource("4_h81w6")]
-transform = Transform3D(-0.30781806, 0, -0.8457234, 0, 0.9, 0, 0.8457234, 0, -0.30781806, -21.373156, 13.717773, -46.76099)
-
-[node name="Rim Sprouts North" type="Node3D" parent="Cremini Clearing" unique_id=1414697618 instance=ExtResource("11_wircn")]
-transform = Transform3D(0.5908847, 0, 0.10418891, 0, 0.6, 0, -0.10418891, 0, 0.5908847, -23.8, 14.3965225, -49.6)
-
-[node name="Rim Sprouts West" type="Node3D" parent="Cremini Clearing" unique_id=380330003 instance=ExtResource("11_wircn")]
-transform = Transform3D(-0.17101003, 0, -0.46984634, 0, 0.5, 0, 0.46984634, 0, -0.17101003, -29, 14.885537, -44.6)
-
-[node name="Mycelium Mat Base" type="Node3D" parent="Cremini Clearing" unique_id=2004909109 instance=ExtResource("12_n012y")]
-transform = Transform3D(4.330127, 0, 2.5, 0, 3, 0, -2.5, 0, 4.330127, -20.8, 13.727925, -45.6)
-
-[node name="Mycelium Mat Floor" type="Node3D" parent="Cremini Clearing" unique_id=1516219884 instance=ExtResource("13_u8ecd")]
-transform = Transform3D(-3.946709, 0, 1.4364848, 0, 3, 0, -1.4364848, 0, -3.946709, -24.6, 13.687715, -42.6)
-
-[node name="Mycelium Mat Rot" type="Node3D" parent="Cremini Clearing" unique_id=361386997 instance=ExtResource("12_n012y")]
-transform = Transform3D(0.59040374, 0, -3.3483465, 0, 3, 0, 3.3483465, 0, 0.59040374, -27.4, 13.940757, -41)
-
-[node name="Lantern Bulbs" type="Node3D" parent="Cremini Clearing" unique_id=1651893399 instance=ExtResource("17_5cr8q")]
-transform = Transform3D(1.2124355, 0, 0.7, 0, 1.4, 0, -0.7, 0, 1.2124355, -27.52025, 13.910757, -40.985764)
-
-[node name="Bulb Light" type="OmniLight3D" parent="Cremini Clearing" unique_id=1617708944 groups=["blue_refuge"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27.52025, 15.410757, -40.985764)
-light_color = Color(0.5, 0.74, 1, 1)
-light_energy = 2.6
-light_specular = 0.3
-omni_range = 6.0
-omni_attenuation = 1.2
+[node name="@Node3D@288" type="Node3D" parent="Cremini Clearing" unique_id=763030944 instance=ExtResource("13_5vecf")]
+transform = Transform3D(0.48849556, 0, 0.2527293, 0, 0.55, 0, -0.2527293, 0, 0.48849556, -17.774637, 13.722261, -42.823147)

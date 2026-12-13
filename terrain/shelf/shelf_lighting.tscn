@@ -3,7 +3,8 @@
 ; Lighting for the Mycelial Shelf clearing, in world space (instanced at the
 ; basin's origin). The hierarchy: a warm key over the fallen trunk and its
 ; Cremini is the focus; the glowing caps around it give low, cool fills; a slate
-; backlight behind the spires separates their silhouettes from the dark.
+; backlight behind the spires separates their silhouettes from the dark; a dim
+; cool light at the east entrance lets the clearing open up as you arrive.
 
 [node name="Shelf Lighting" type="Node3D"]
 
@@ -68,3 +69,11 @@ light_energy = 0.9
 light_specular = 0.4
 omni_range = 5.5
 omni_attenuation = 1.0
+
+[node name="Entrance Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.4, 16.0, -43.6)
+light_color = Color(0.36, 0.5, 0.6, 1)
+light_energy = 0.75
+light_specular = 0.15
+omni_range = 5.5
+omni_attenuation = 1.4

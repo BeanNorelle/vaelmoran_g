@@ -13,7 +13,7 @@ class_name VaelmoraWildCremini
 ## A faint warm glow, so the caps read in the dark the way the Bio-Lume does,
 ## but in their own colour. Applied to copies of the model's materials at
 ## runtime, so the imported model stays untouched.
-@export_range(0.0, 2.0, 0.05) var glow := 0.55
+@export_range(0.0, 2.0, 0.05) var glow := 0.18
 ## Caps currently grown; -1 means full (the editor's view).
 @export var caps_left := -1:
 	set(value):
@@ -37,7 +37,7 @@ func _ready() -> void:
 					continue
 				var warm := source.duplicate() as StandardMaterial3D
 				warm.emission_enabled = true
-				warm.emission = Color(0.85, 0.55, 0.32)
+				warm.emission = Color(0.51, 0.39, 0.3)  # chestnut, #82634D
 				warm.emission_texture = source.albedo_texture
 				warm.emission_energy_multiplier = glow
 				mesh.set_surface_override_material(i, warm)
