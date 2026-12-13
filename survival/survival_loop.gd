@@ -18,6 +18,7 @@ class_name VaelmoraSurvivalLoop
 
 const P := preload("res://ui/inventory/inventory_palette.gd")
 const HUD := preload("res://survival/survival_hud.gd")
+const SaveGame := preload("res://survival/save_game.gd")
 ## The walker's first words, spoken once, the first time she steps off the
 ## dwelling platform.
 const FIRST_WORDS := preload("res://audio/voice/whole_world_beyond_these_walls.mp3")
@@ -116,6 +117,8 @@ var _hearth_reserve_ml := 0.0
 ## Set by the first wild Cremini picked: a living culture the beds can grow from.
 var cremini_cultured := false
 var swarms: Array[VaelmoraGuanoSwarm] = []
+## Saving and loading (F5 / F9); see save_game.gd.
+var save_game: Node
 ## True while a voice line plays, so lines never talk over each other.
 var _speaking := false
 var _was_stung := false
@@ -136,6 +139,14 @@ func _ready() -> void:
 	hud.walker = walker
 	add_child(hud)
 	_spawn_swarm.call_deferred()
+	save_game = SaveGame.new()
+	save_game.name = "Save Game"
+	save_game.loop = self
+	add_child(save_game)
+	if save_game.load_on_start():
+		await get_tree().create_timer(1.2).timeout
+		survival.say("Welcome back.  F5 saves, F9 loads the last save, Shift+F9 starts over.", P.MYCELIUM_WHITE)
+		return
 	await get_tree().create_timer(1.2).timeout
 	survival.say("Light keeps you alive today.  Cultivation keeps you alive tomorrow.  Guano makes both possible.", P.MYCELIUM_WHITE)
 	await get_tree().create_timer(5.5).timeout
