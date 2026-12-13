@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4dhwgd7b3gpr"
-path="res://.godot/imported/vaelmoran_female_168_ffa2ffaa-209c-46fa-9993-1ec0894d5474_basecolor.jpg-72869f85b8edd9c28601a73c1bbae800.ctex"
+path.s3tc="res://.godot/imported/vaelmoran_female_168_ffa2ffaa-209c-46fa-9993-1ec0894d5474_basecolor.jpg-72869f85b8edd9c28601a73c1bbae800.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e81810111869472e005510f4e97e7c1a"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://characters/vaelmoran_female_168_ffa2ffaa-209c-46fa-9993-1ec0894d5474_basecolor.jpg"
-dest_files=["res://.godot/imported/vaelmoran_female_168_ffa2ffaa-209c-46fa-9993-1ec0894d5474_basecolor.jpg-72869f85b8edd9c28601a73c1bbae800.ctex"]
+dest_files=["res://.godot/imported/vaelmoran_female_168_ffa2ffaa-209c-46fa-9993-1ec0894d5474_basecolor.jpg-72869f85b8edd9c28601a73c1bbae800.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

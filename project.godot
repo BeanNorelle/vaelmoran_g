@@ -14,6 +14,10 @@ config/name="Vaelmora • Ash Basin"
 run/main_scene="res://terrain/basin_sculpt.tscn"
 config/features=PackedStringArray("4.7")
 
+[audio]
+
+buses/default_bus_layout="uid://damle4i208t0t"
+
 [autoload]
 
 Construction="*res://editor/ConstructionAutoload.gd"
