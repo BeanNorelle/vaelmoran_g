@@ -91,6 +91,21 @@ static var _first_words_played := false
 @export var lure_seconds := 15.0
 ## How long a picked wild Cremini patch takes to push up each new cap.
 @export var wild_cap_seconds := 60.0
+## Planters (nodes in group "planter", such as the empty interactive bed) are
+## beds too, and show the crop growing in them: for Cremini, one of these four
+## models stands on the soil - pinheads, buttons and young caps through the
+## growing time in thirds, then the mature cluster when it is ready to pick.
+@export var cremini_stage_scenes: Array[PackedScene] = [
+	preload("res://terrain/mushrooms/cremini_stage_1.glb"),
+	preload("res://terrain/mushrooms/cremini_stage_2.glb"),
+	preload("res://terrain/mushrooms/cremini_stage_3.glb"),
+	preload("res://terrain/mushrooms/cremini_stage_4.glb"),
+]
+## Where the crop model stands in the planter's own space: the soil height and
+## its size (the stage models are 1 m across; the planter model is 1 m across
+## with ~0.8 m of soil inside its rim).
+@export var planter_soil_height := 0.13
+@export var planter_crop_scale := 0.55
 @export_group("Dwelling")
 @export var hearth: NodePath
 ## Distance from the hearth that still counts as being at the dwelling.
@@ -359,6 +374,16 @@ func _build_stations() -> void:
 			bed.item = "cremini"
 		_stations.append(bed)
 		_update_bed_visual(bed)
+	for planter in get_tree().get_nodes_in_group(&"planter"):
+		var node := planter as Node3D
+		if node == null or _stations.any(func(st: Dictionary) -> bool: return st.node == node):
+			continue
+		var bed := {"kind": "bed", "node": node, "radius": _reach_of(node),
+			"crop": "", "elapsed": 0.0, "duration": 0.0, "yield": 0, "item": "",
+			"planter": true, "crop_stage": 0}
+		bed["label"] = _bed_label(node)
+		_stations.append(bed)
+		_update_bed_visual(bed)
 	var h := get_node_or_null(hearth) as Node3D
 	if h != null:
 		_stations.append({"kind": "hearth", "node": h, "radius": 2.6})
@@ -462,6 +487,8 @@ func _grow(delta: float) -> void:
 				if s.crop != "" and s.elapsed < s.duration:
 					var before := _stage(s)
 					s.elapsed = minf(s.duration, s.elapsed + delta)
+					if s.get("planter", false):
+						_show_crop_model(s)
 					if s.elapsed >= s.duration:
 						_update_bed_visual(s)
 						if _flat_distance(s.node) > 6.0:
@@ -877,6 +904,8 @@ func _stage(s: Dictionary) -> int:
 func _update_bed_visual(s: Dictionary) -> void:
 	var node: Node = s.node
 	var label: Label3D = s.label
+	if s.get("planter", false):
+		_show_crop_model(s)
 	if s.crop == "":
 		node.set("growth_state", 0)
 		label.text = ""
@@ -887,6 +916,46 @@ func _update_bed_visual(s: Dictionary) -> void:
 		node.set("growth_state", 1)
 		var stage := _stage(s)
 		label.text = "●".repeat(stage) + "○".repeat(STAGES - stage)
+
+
+## Which crop model a planter shows: 0 none, 1-3 growing, 4 ready. Only Cremini
+## have stage models so far; other crops show the label alone.
+func _crop_model_stage(s: Dictionary) -> int:
+	if s.crop != "cremini" or cremini_stage_scenes.size() < 4:
+		return 0
+	if s.elapsed >= s.duration:
+		return 4
+	return mini(3, int(s.elapsed / s.duration * 3.0) + 1)
+
+
+func _show_crop_model(s: Dictionary) -> void:
+	var stage := _crop_model_stage(s)
+	if stage == s.get("crop_stage", -1):
+		return
+	s.crop_stage = stage
+	var node: Node3D = s.node
+	var old := node.get_node_or_null(^"Crop")
+	if old != null:
+		node.remove_child(old)
+		old.queue_free()
+	if stage == 0:
+		return
+	var crop := cremini_stage_scenes[stage - 1].instantiate() as Node3D
+	crop.name = "Crop"
+	node.add_child(crop)
+	# Same turn for every stage in a bed, so the cluster grows in place.
+	var turn := float(hash(str(node.get_path())) % 360)
+	crop.position = Vector3(0.0, planter_soil_height, 0.0)
+	crop.rotation_degrees.y = turn
+	# Undo any squash in the planter's own transform so the caps keep their shape.
+	var squash := node.global_transform.basis.get_scale()
+	var size := Vector3(1.0, squash.x / maxf(squash.y, 0.001), 1.0) * planter_crop_scale
+	if is_inside_tree() and get_tree().get_frame() > 2:
+		# A new stage pushes up out of the soil rather than popping in.
+		crop.scale = size * Vector3(0.85, 0.6, 0.85)
+		create_tween().tween_property(crop, "scale", size, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		crop.scale = size
 
 
 func _crop_name(item: String) -> String:
