@@ -18,6 +18,11 @@ extends CharacterBody3D
 ## a step left running picks up that sample's tempo instead of ours.
 @export_range(.05,1.,.01) var step_window := .3
 @export_range(-40.,0.,.5) var step_volume_db := -11.0
+## Spore powder muffles each footfall: the deeper the powder under her feet,
+## the lower the step's low-pass cutoff. Bare rock leaves it open.
+@export_range(.05,1.,.01) var muffle_full_depth := .5
+@export_range(100.,4000.,10.) var muffled_cutoff_hz := 420.
+@export_range(4000.,20000.,100.) var open_cutoff_hz := 16000.
 ## One take per pace. The slow recording carries the walk and the brisker one the
 ## run, so the timbre changes with the gait instead of only its tempo.
 @export var walk_stream: AudioStream = preload("res://audio/sfx/slipper_walk.ogg")
@@ -45,6 +50,10 @@ var alternate := false
 var sound := AudioStreamPlayer3D.new()
 var slipper := AudioStreamPlayer3D.new()
 var sounds:Array[AudioStreamWAV] = []
+## The footsteps' own bus: a low-pass whose cutoff follows the powder depth,
+## feeding the Cave bus (reverb and echo).
+const STEP_BUS := &"Footsteps"
+var step_filter := AudioEffectLowPassFilter.new()
 var slipper_time := 0.
 var slipper_deadline := 0.
 var hud := Label.new()
@@ -185,7 +194,8 @@ func start(layer) -> void:
 	sound.max_distance=110.
 	sound.unit_size=65.
 	add_child(slipper)
-	slipper.bus=&"Cave"
+	sound.bus=make_step_bus()
+	slipper.bus=STEP_BUS
 	slipper.max_distance=110.
 	slipper.unit_size=65.
 	slipper.stream=walk_stream
@@ -337,6 +347,7 @@ func _physics_process(delta:float) -> void:
 				var strength:=minf(loose*.84,depth*(1.-compact*.75))
 				field.stamp(foot,heading,strength,running)
 				puff(foot+Vector3.UP*loose,loose,running)
+			muffle_step()
 			if sinking_depth < 0.30:
 				step_slipper(running)
 			else:
@@ -390,6 +401,29 @@ func puff(at:Vector3,depth:float,running:bool) -> void:
 	cloud.global_position=at
 	cloud.finished.connect(cloud.queue_free)
 	cloud.restart()
+
+func make_step_bus() -> StringName:
+	if AudioServer.get_bus_index(STEP_BUS) < 0:
+		var index := AudioServer.bus_count
+		AudioServer.add_bus(index)
+		AudioServer.set_bus_name(index, STEP_BUS)
+		AudioServer.set_bus_send(index, &"Cave")
+		step_filter.cutoff_hz = open_cutoff_hz
+		step_filter.resonance = .5
+		AudioServer.add_bus_effect(index, step_filter)
+	return STEP_BUS
+
+func _exit_tree() -> void:
+	var index := AudioServer.get_bus_index(STEP_BUS)
+	if index > 0:
+		AudioServer.remove_bus(index)
+
+## Sets the footstep low-pass from the powder under her feet. The cutoff falls
+## on a log scale, which is how the ear hears it: a dusting already takes the
+## click off the slipper, deep powder leaves only a soft thump.
+func muffle_step() -> void:
+	var muffle := pow(clampf(powder_depth / muffle_full_depth, 0., 1.), .7)
+	step_filter.cutoff_hz = open_cutoff_hz * pow(muffled_cutoff_hz / open_cutoff_hz, muffle)
 
 func step_slipper(running:bool) -> void:
 	# A footfall here is a slice of a longer recording: open on a different
