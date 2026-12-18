@@ -1,7 +1,7 @@
 @tool
 extends "res://characters/import_walker.gd"
 
-# Vaelmoran female (exported from vaelmoran_female_168.blend). Same Mixamo rig
+# Vaelmoran female (exported from vaelmoran_female_169.blend). Same Mixamo rig
 # and drift removal as the old walker; the idle's prompt-length name is
 # shortened so code can refer to it.
 
@@ -13,6 +13,9 @@ const RENAME := {
 	"Run forward at a slow_ relaxed pace with short_ controlled stri": &"relaxed_run",
 }
 
+## Clips that play once and hold their last pose instead of looping.
+const ONE_SHOT := [&"jump_grab_hang"]
+
 func _post_import(scene: Node) -> Object:
 	super._post_import(scene)
 	var outfit := preload("res://characters/vaelmoran_outfit.gd")
@@ -22,6 +25,9 @@ func _post_import(scene: Node) -> Object:
 	for old in RENAME:
 		if library.has_animation(old):
 			library.rename_animation(old, RENAME[old])
+	for clip in ONE_SHOT:
+		if library.has_animation(clip):
+			library.get_animation(clip).loop_mode = Animation.LOOP_NONE
 	var skeleton := scene.find_child("Skeleton3D", true, false) as Skeleton3D
 	if skeleton != null and library.has_animation(&"run") and library.has_animation(&"idle"):
 		settle_run(library.get_animation(&"run"), library.get_animation(&"idle"), skeleton)
