@@ -36,7 +36,7 @@ const DEFS := {
 	},
 	"spore_filter": {
 		"name": "Woven Spore Filter", "category": "gear", "icon": "mask", "slot": "mask",
-		"stack": 1, "weight": 0.3, "stats": {"Filtration": 3},
+		"model": "mask_filter_01", "stack": 1, "weight": 0.3, "stats": {"Filtration": 3},
 		"desc": "Layered fungal fibre over a chitin rim. Clogs as it works; swap it before it greys through.",
 	},
 	"chitin_wrap": {
